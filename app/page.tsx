@@ -194,7 +194,7 @@ const actions = [
 const sources = [
   { label: "UNESCO：Dong Grand Song", href: "https://ich.unesco.org/en/RL/dong-grand-song-00202" },
   { label: "Chengyang Bridge", href: "https://en.wikipedia.org/wiki/Chengyang_Bridge" },
-  { label: "Zhuang brocade", href: "https://en.wikipedia.org/wiki/Zhuang_brocade" },
+  { label: "Zhuang customs and culture", href: "https://en.wikipedia.org/wiki/Zhuang_customs_and_culture" },
 ];
 
 export default function Home() {
