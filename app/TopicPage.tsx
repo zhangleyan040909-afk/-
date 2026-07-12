@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import { portals, type Topic } from "./site-data";
 
 export function TopicPage({ topic }: { topic: Topic }) {
@@ -7,19 +8,19 @@ export function TopicPage({ topic }: { topic: Topic }) {
   return (
     <main className={`topic-shell ${topic.tone}`} style={style}>
       <nav className="topic-nav" aria-label="主题导航">
-        <a className="topic-home" href="/">
+        <Link className="topic-home" href="/">
           <span>织歌构</span>
           <strong>返回首页</strong>
-        </a>
+        </Link>
         <div>
           {portals.map((item) => (
-            <a
+            <Link
               className={item.slug === topic.slug ? "is-current" : ""}
               href={item.href}
               key={item.href}
             >
               {item.mark}
-            </a>
+            </Link>
           ))}
         </div>
       </nav>
