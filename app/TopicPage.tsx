@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { portals, type Topic } from "./site-data";
+import { ArchitectureExploded } from "./ArchitectureExploded";
 import { TopicStoryCarousel, type TopicStorySlide } from "./TopicStoryCarousel";
 import styles from "./topic.module.css";
 
@@ -137,8 +138,10 @@ export function TopicPage({ topic }: { topic: Topic }) {
           </div>
         </header>
 
-        <TopicStoryCarousel mark={topic.mark} title={topic.title} slides={storySlides} />
+        <TopicStoryCarousel mark={topic.mark} title={topic.title} profile={topic.slug} slides={storySlides} />
       </section>
+
+      {topic.slug === "build" ? <ArchitectureExploded /> : null}
 
       {atlasMedia.length ? (
         <section className={styles.mediaAtlas} aria-labelledby="atlas-title">

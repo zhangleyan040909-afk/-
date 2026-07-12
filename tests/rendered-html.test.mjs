@@ -94,9 +94,11 @@ test("renders six image-rich, sourced independent topic pages", async () => {
 });
 
 test("uses a unique-image autoplay story carousel and a denser large-number archive", async () => {
-  const [topicPage, carousel, topicCss] = await Promise.all([
+  const [topicPage, carousel, animatedHero, animatedCss, topicCss] = await Promise.all([
     readFile(new URL("../app/TopicPage.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/TopicStoryCarousel.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/AnimatedImageHero.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/animated-image-hero.module.css", import.meta.url), "utf8"),
     readFile(new URL("../app/topic.module.css", import.meta.url), "utf8"),
   ]);
 
@@ -106,10 +108,46 @@ test("uses a unique-image autoplay story carousel and a denser large-number arch
   assert.match(carousel, /IntersectionObserver/);
   assert.match(carousel, /useReducedMotion/);
   assert.match(carousel, /findIndex\(\(item\) => item\.media\.src === slide\.media\.src\)/);
+  assert.match(carousel, /<AnimatedImageHero/);
   assert.doesNotMatch(carousel, /storyImageMeta|media\.credit|media\.license|media\.caption|media\.sourceHref/);
+  assert.match(animatedHero, /function useImagePreload/);
+  assert.match(animatedHero, /function usePointerParallax/);
+  assert.match(animatedHero, /function useRafFade/);
+  assert.match(animatedHero, /function useVisibilityPause/);
+  assert.match(animatedHero, /requestAnimationFrame/);
+  assert.match(animatedHero, /cancelAnimationFrame/);
+  assert.match(animatedHero, /IntersectionObserver/);
+  assert.match(animatedHero, /motionScaleRef\.current = coarse \|\| window\.innerWidth <= 768 \? 0\.36 : 1/);
+  assert.match(animatedCss, /mask-image:/);
+  assert.match(animatedCss, /prefers-reduced-motion:\s*reduce/);
+  assert.doesNotMatch(animatedCss, /animation:/);
   assert.match(topicCss, /\.storyCarousel/);
+  assert.match(topicCss, /\.storySlide[\s\S]*min-height:\s*max\(100svh/);
+  assert.match(topicCss, /\.storyMediaPanel[\s\S]*position:\s*absolute[\s\S]*inset:\s*0/);
   assert.match(topicCss, /\.moduleNumber[\s\S]*font-size:\s*clamp\(72px, 8vw, 112px\)/);
   assert.match(topicCss, /prefers-reduced-motion:\s*reduce/);
+});
+
+test("renders the five-part accessible drum-tower explorer with a following detail rail", async () => {
+  const [response, component, css] = await Promise.all([
+    render("/build"),
+    readFile(new URL("../app/ArchitectureExploded.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/architecture-exploded.module.css", import.meta.url), "utf8"),
+  ]);
+
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /id="architecture-exploded-title"/);
+  assert.match(html, /点击一处，/);
+  assert.match(html, /宝顶与顶亭/);
+  assert.match(html, /梁枋与柱架/);
+  assert.match(html, /厅堂与台基/);
+  assert.match(html, /sanjiang-drum-tower-portrait\.webp/);
+  assert.match(component, /aria-controls="architecture-part-detail"/);
+  assert.equal((component.match(/id: "(?:crown|upper-eaves|lower-eaves|frame|hall)"/g) ?? []).length, 5);
+  assert.match(css, /top:\s*var\(--detail-y\)/);
+  assert.match(css, /@media \(max-width:\s*860px\)/);
+  assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)/);
 });
 
 test("keeps all production media local and present", async () => {
@@ -122,6 +160,7 @@ test("keeps all production media local and present", async () => {
     "public/heritage/weave/zhuang-brocade-loom-binyang-hero.webp",
     "public/heritage/song/dong-grand-song-smithsonian-01.webp",
     "public/heritage/build/chengyang-bridge-hero.webp",
+    "public/heritage/build/sanjiang-drum-tower-wide.webp",
     "public/heritage/landscape/longji-terraces-hero.webp",
   ];
   await Promise.all(assets.map((asset) => access(new URL(`../${asset}`, import.meta.url))));

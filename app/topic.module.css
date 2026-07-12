@@ -520,61 +520,51 @@
 }
 
 .storySlide {
-  display: grid;
+  position: relative;
+  display: block;
   min-width: 100%;
-  min-height: 620px;
+  min-height: max(100svh, 720px);
   flex: 0 0 100%;
-  grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.78fr);
+  isolation: isolate;
+  overflow: hidden;
 }
 
 .storyMediaPanel {
-  display: grid;
-  min-width: 0;
-  grid-template-rows: minmax(0, 1fr);
+  position: absolute;
+  z-index: 0;
+  inset: 0;
   margin: 0;
-  padding: clamp(16px, 2vw, 28px);
   background: #031a20;
 }
 
 .storyImageWrap {
   position: relative;
-  display: grid;
-  min-height: 510px;
-  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
   overflow: hidden;
-  border-radius: 12px;
   background: #0a2c33;
 }
 
-.storyImage {
-  width: 100%;
-  height: 100%;
-  max-height: 610px;
-  object-fit: contain;
-}
-
-.storyImageNumber {
-  position: absolute;
-  right: clamp(16px, 2vw, 28px);
-  bottom: clamp(12px, 2vw, 24px);
-  color: rgb(255 255 255 / 88%);
-  font-family: var(--song, var(--serif));
-  font-size: clamp(50px, 6vw, 86px);
-  line-height: 0.8;
-  text-shadow: 0 2px 14px rgb(0 0 0 / 45%);
-}
-
 .storyCopyPanel {
-  position: relative;
+  position: absolute;
+  z-index: 2;
+  top: clamp(34px, 7vh, 72px);
+  right: clamp(28px, 5vw, 76px);
+  bottom: clamp(34px, 7vh, 72px);
   isolation: isolate;
   display: flex;
-  min-width: 0;
+  width: min(420px, 34vw);
+  min-width: 320px;
   flex-direction: column;
   justify-content: space-between;
   gap: 40px;
   overflow: hidden;
-  padding: clamp(32px, 4vw, 58px);
-  background: #0b3037;
+  border: 1px solid rgb(235 216 180 / 20%);
+  border-radius: 12px;
+  padding: clamp(30px, 3.6vw, 52px);
+  background: rgb(4 27 33 / 94%);
+  box-shadow: 0 8px 0 rgb(3 20 25 / 42%);
 }
 
 .storyCopyPanel::before {
@@ -644,39 +634,19 @@
 }
 
 .storySlideWide {
-  grid-template-columns: 1fr;
-  grid-template-rows: auto auto;
+  min-height: max(100svh, 720px);
 }
 
 .storySlideWide .storyImageWrap {
-  min-height: 0;
-  aspect-ratio: 3.5 / 1;
-}
-
-.storySlideWide .storyImage {
-  max-height: none;
+  min-height: inherit;
 }
 
 .storySlideWide .storyCopyPanel {
-  display: grid;
-  min-height: 260px;
-  grid-template-columns: minmax(180px, 0.35fr) minmax(0, 1fr);
-  align-items: end;
-  gap: clamp(28px, 5vw, 72px);
+  display: flex;
 }
 
 .storySlideWide .storyChapterCopy {
-  grid-template-columns: minmax(220px, 0.65fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 18px clamp(28px, 5vw, 68px);
-}
-
-.storySlideWide .storyCount {
-  grid-column: 1 / -1;
-}
-
-.storySlideWide .storyChapterCopy > p:last-child {
-  align-self: end;
+  grid-template-columns: 1fr;
 }
 
 .storyControls {
@@ -700,7 +670,7 @@
   width: 48px;
   height: 48px;
   place-items: center;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 50%;
   color: #fff;
   background: var(--topic-ink-deep);
@@ -710,8 +680,10 @@
 
 .storyButtons > button:hover,
 .storyButtons > button:focus-visible {
+  border-color: var(--topic-gold);
   background: var(--topic-cinnabar);
-  transform: scale(1.04);
+  box-shadow: 0 4px 0 rgb(6 31 37 / 20%);
+  transform: translateY(-2px);
 }
 
 .storyButtons svg {
@@ -1299,8 +1271,9 @@
     grid-template-columns: 1fr;
   }
 
-  .storySlide:not(.storySlideWide) {
-    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+  .storyCopyPanel {
+    right: 32px;
+    width: min(400px, 42vw);
   }
 
   .storyChapterCopy > p:last-child {
@@ -1368,32 +1341,19 @@
   }
 
   .storySlide,
-  .storySlide:not(.storySlideWide) {
-    min-height: 0;
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-  }
-
-  .storyImageWrap {
-    min-height: clamp(390px, 62vw, 540px);
+  .storySlide:not(.storySlideWide),
+  .storySlideWide {
+    min-height: max(100svh, 700px);
   }
 
   .storyCopyPanel,
   .storySlideWide .storyCopyPanel {
-    display: grid;
-    min-height: 340px;
-    grid-template-columns: minmax(150px, 0.3fr) minmax(0, 1fr);
-    align-items: end;
-    gap: 30px;
-  }
-
-  .storySlideWide .storyImageWrap {
-    min-height: 0;
-  }
-
-  .storySlideWide .storyChapterCopy {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    top: 44px;
+    right: 24px;
+    bottom: 44px;
+    width: min(390px, 48vw);
+    min-width: 300px;
+    gap: 28px;
   }
 
   .atlasGrid {
@@ -1510,37 +1470,30 @@
     box-shadow: 0 5px 0 #8c6b49;
   }
 
-  .storyMediaPanel {
-    padding: 12px;
-  }
-
-  .storyImageWrap {
-    min-height: 310px;
-    border-radius: 8px;
-  }
-
-  .storySlideWide .storyImageWrap {
-    min-height: 0;
-    aspect-ratio: 2.5 / 1;
-  }
-
   .storyCopyPanel,
   .storySlideWide .storyCopyPanel {
     display: flex;
-    min-height: 330px;
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    max-height: 48svh;
     flex-direction: column;
     align-items: stretch;
-    gap: 44px;
-    padding: 28px 22px 34px;
+    gap: 22px;
+    padding: 22px;
   }
 
   .storyChapterCopy h3 {
-    font-size: 38px;
+    font-size: 34px;
   }
 
   .storyChapterCopy > p:last-child {
-    font-size: 14px;
-    line-height: 1.85;
+    font-size: 13px;
+    line-height: 1.72;
   }
 
   .storyControls {

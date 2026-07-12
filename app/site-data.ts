@@ -200,6 +200,16 @@ const image = {
     sourceHref: "https://commons.wikimedia.org/wiki/File:Sanjiang_Drum_Tower%2C_Guangxi.jpg",
     license: "CC BY-SA 4.0 · 已等比缩放",
   },
+  sanjiangTowerWide: {
+    src: "/heritage/build/sanjiang-drum-tower-wide.webp",
+    alt: "广西三江鼓楼与周围村寨建筑的宽幅视野",
+    width: 1440,
+    height: 924,
+    caption: "鼓楼从村寨屋顶之间升起，建筑地标与日常聚落保持紧密联系。",
+    credit: "Rutger van der Maar / Wikimedia Commons",
+    sourceHref: "https://commons.wikimedia.org/wiki/File:Sanjiang_drum_tower.jpg",
+    license: "CC BY 2.0 · 已等比缩放",
+  },
   liRiver: {
     src: "/heritage/landscape/guilin-li-river-hero.webp",
     alt: "漓江两岸连绵的喀斯特峰林与江面",
@@ -281,7 +291,7 @@ export const topics: Record<TopicSlug, Topic> = {
     slug: "build", href: "/build", mark: "构", title: "桥楼入云", verse: "檐承风雨，廊接人家", tone: "build",
     lead: "鼓楼与风雨桥不仅是木构技艺的成果，也是侗族村寨的公共空间。桥、廊、亭、檐与水岸相接，容纳通行、休憩、议事、歌唱与迎送。",
     hero: image.chengyangBridge,
-    gallery: [image.drumTower, image.village, image.sanjiangTower],
+    gallery: [image.drumTower, image.village, image.sanjiangTowerWide],
     facts: [{ value: "8 寨", label: "程阳八寨由八个侗寨组成" }, { value: "1912", label: "官方资料记载永济桥始建年份" }, { value: "木构", label: "柱梁、榫卯与层檐共同受力" }],
     chapters: [
       { eyebrow: "风雨桥", title: "桥上有廊，廊中有人", body: "程阳永济桥把桥、廊与亭结合。廊顶遮蔽风雨，桥面供人通行，亭部则让停留与交往自然发生，一座桥因此成为日常生活的延伸。" },

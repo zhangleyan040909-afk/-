@@ -1,10 +1,9 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- Vinext does not expose a local image optimizer in Sites preview. */
-
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { AnimatedImageHero, type AnimatedHeroProfile } from "./AnimatedImageHero";
 import type { MediaAsset, Topic } from "./site-data";
 import styles from "./topic.module.css";
 
@@ -18,10 +17,12 @@ export type TopicStorySlide = {
 export function TopicStoryCarousel({
   mark,
   title,
+  profile,
   slides,
 }: {
   mark: string;
   title: string;
+  profile: AnimatedHeroProfile;
   slides: TopicStorySlide[];
 }) {
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -131,18 +132,16 @@ export function TopicStoryCarousel({
               >
                 <figure className={styles.storyMediaPanel}>
                   <div className={styles.storyImageWrap}>
-                    <img
-                      className={styles.storyImage}
+                    <AnimatedImageHero
                       src={slide.media.src}
                       alt={slide.media.alt}
                       width={slide.media.width}
                       height={slide.media.height}
-                      loading={index === 0 ? "eager" : "lazy"}
-                      decoding="async"
+                      profile={profile}
+                      sequence={index}
+                      active={index === activeIndex}
+                      priority={index === 0}
                     />
-                    <span className={styles.storyImageNumber} aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                   </div>
                 </figure>
 
