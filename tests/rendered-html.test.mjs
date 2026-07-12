@@ -94,10 +94,11 @@ test("renders six image-rich, sourced independent topic pages", async () => {
 });
 
 test("uses a unique-image autoplay story carousel and a denser large-number archive", async () => {
-  const [topicPage, carousel, animatedHero, animatedCss, topicCss] = await Promise.all([
+  const [topicPage, carousel, animatedHero, motionRecipes, animatedCss, topicCss] = await Promise.all([
     readFile(new URL("../app/TopicPage.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/TopicStoryCarousel.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/AnimatedImageHero.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/image-motion-recipes.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/animated-image-hero.module.css", import.meta.url), "utf8"),
     readFile(new URL("../app/topic.module.css", import.meta.url), "utf8"),
   ]);
@@ -117,8 +118,11 @@ test("uses a unique-image autoplay story carousel and a denser large-number arch
   assert.match(animatedHero, /requestAnimationFrame/);
   assert.match(animatedHero, /cancelAnimationFrame/);
   assert.match(animatedHero, /IntersectionObserver/);
-  assert.match(animatedHero, /motionScaleRef\.current = coarse \|\| window\.innerWidth <= 768 \? 0\.36 : 1/);
-  assert.match(animatedCss, /mask-image:/);
+  assert.match(animatedHero, /recipe\.timing\?\.mobileScale \?\? 0\.35/);
+  assert.match(animatedHero, /motionScaleRef\.current = coarse \|\| window\.innerWidth <= 768 \? mobileScale : 1/);
+  assert.match(motionRecipes, /IMAGE_MOTION_RECIPES/);
+  assert.match(motionRecipes, /dong-grand-song-smithsonian-03\.webp[\s\S]*objectPosition: "56% 40%"[\s\S]*layers: \[\]/);
+  assert.match(animatedHero, /maskImage: layer\.mask\.image/);
   assert.match(animatedCss, /prefers-reduced-motion:\s*reduce/);
   assert.doesNotMatch(animatedCss, /animation:/);
   assert.match(topicCss, /\.storyCarousel/);

@@ -9,11 +9,20 @@
   --pointer-y: 50vh;
   --drift-x: 0px;
   --drift-y: 0px;
+  --font-home-display: "ZCOOL XiaoWei", "STZhongsong", "Songti SC", "SimSun", serif;
+  --font-home-body: "Barlow", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --type-home-caption: 12px;
+  --type-home-label: 14px;
+  --type-home-body: clamp(16px, calc(15px + .25vw), 18px);
+  --type-home-lead: clamp(18px, calc(16px + .45vw), 22px);
+  --type-home-card-title: clamp(30px, 3vw, 43px);
+  --type-home-section: clamp(55px, 7vw, 94px);
+  --type-home-hero: clamp(54px, 8.4vw, 96px);
   min-height: 100vh;
   overflow: clip;
   color: var(--ink);
   background: #061f25;
-  font-family: "Barlow", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--font-home-body);
 }
 
 .skipLink {
@@ -146,7 +155,7 @@
   border-radius: 9999px;
   color: white;
   background: var(--ink);
-  font-size: 13px;
+  font-size: var(--type-home-label);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -260,11 +269,11 @@
   border-radius: 9999px;
   color: white;
   background: var(--cinnabar);
-  font-size: 11px;
+  font-size: var(--type-home-caption);
   font-weight: 700;
 }
 
-.badge p { margin: 0; font-size: 13px; font-weight: 500; }
+.badge p { margin: 0; font-size: var(--type-home-label); font-weight: 500; }
 
 .heroTitle {
   display: flex;
@@ -272,11 +281,11 @@
   justify-content: flex-start;
   gap: .1em .28em;
   margin: 26px 0 0;
-  font-family: "Noto Serif SC", "Songti SC", STSong, serif;
-  font-size: clamp(58px, 6.5vw, 96px);
-  font-weight: 500;
-  line-height: .9;
-  letter-spacing: -.04em;
+  font-family: var(--font-home-display);
+  font-size: var(--type-home-hero);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: .01em;
   text-wrap: balance;
 }
 
@@ -286,9 +295,10 @@
   max-width: 610px;
   margin: 24px 0 0;
   color: rgba(6,45,52,.84);
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-size: clamp(16px, 1.35vw, 20px);
-  line-height: 1.65;
+  font-family: var(--font-home-body);
+  font-size: var(--type-home-lead);
+  font-weight: 400;
+  line-height: 1.7;
 }
 
 .heroActions {
@@ -350,14 +360,14 @@
 
 .statCard strong {
   display: block;
-  font-family: "Instrument Serif", Georgia, serif;
+  font-family: var(--font-home-display);
   font-size: 31px;
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   line-height: 1;
 }
 
-.statCard p { margin: 6px 0 0; font-size: 12px; }
+.statCard p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; }
 
 .heroOrnament {
   position: absolute;
@@ -433,7 +443,7 @@
   border-radius: 9999px;
   color: var(--ink-dark);
   background: rgba(255,250,240,.52);
-  font-size: 11px;
+  font-size: var(--type-home-caption);
   font-weight: 600;
 }
 
@@ -442,8 +452,9 @@
   align-items: center;
   gap: 24px;
   color: rgba(6,45,52,.74);
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-size: clamp(14px, 1.4vw, 21px);
+  font-family: var(--font-home-body);
+  font-size: clamp(13px, 1vw, 16px);
+  font-weight: 500;
 }
 
 .references i { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
@@ -494,15 +505,15 @@
 }
 
 .capabilityHeader { text-shadow: 0 5px 28px rgba(0,0,0,.18); }
-.capabilityHeader > p { margin: 0 0 18px; color: rgba(255,255,255,.76); font-size: 13px; letter-spacing: .08em; }
+.capabilityHeader > p { margin: 0 0 18px; color: rgba(255,255,255,.76); font-size: var(--type-home-label); letter-spacing: .08em; }
 
 .capabilityHeader h2 {
   margin: 0;
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-size: clamp(55px, 7vw, 94px);
-  font-weight: 500;
-  line-height: .92;
-  letter-spacing: -.04em;
+  font-family: var(--font-home-display);
+  font-size: var(--type-home-section);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: .01em;
 }
 
 .themeGrid {
@@ -545,7 +556,7 @@
   border-radius: 9999px;
   color: rgba(255,255,255,.88);
   background-color: rgba(255,255,255,.035);
-  font-size: 10px;
+  font-size: var(--type-home-caption);
   white-space: nowrap;
 }
 
@@ -555,7 +566,7 @@
   right: 0;
   bottom: -10px;
   color: rgba(255,255,255,.08);
-  font-family: "Noto Serif SC", serif;
+  font-family: var(--font-home-display);
   font-size: 108px;
   line-height: 1;
 }
@@ -563,11 +574,11 @@
 .cardBottom h3 {
   position: relative;
   margin: 0;
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-size: clamp(30px, 3vw, 43px);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -.03em;
+  font-family: var(--font-home-display);
+  font-size: var(--type-home-card-title);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: .01em;
 }
 
 .cardBottom > p {
@@ -575,9 +586,9 @@
   max-width: 35ch;
   margin: 13px 0 0;
   color: rgba(255,255,255,.82);
-  font-size: 13px;
-  font-weight: 300;
-  line-height: 1.55;
+  font-size: var(--type-home-body);
+  font-weight: 400;
+  line-height: 1.7;
 }
 
 .cardBottom a {
@@ -587,7 +598,7 @@
   gap: 8px;
   margin-top: 20px;
   color: white;
-  font-size: 12px;
+  font-size: var(--type-home-label);
   font-weight: 600;
 }
 
@@ -614,9 +625,9 @@
   background: var(--cinnabar);
 }
 .routeIcon svg { width: 22px; height: 22px; }
-.landscapeRoute p { margin: 0 0 4px; color: rgba(255,255,255,.66); font-size: 11px; }
-.landscapeRoute strong { font-family: "Noto Serif SC", serif; font-size: 15px; font-weight: 500; }
-.landscapeRoute > a { display: inline-flex; align-items: center; gap: 8px; color: white; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.landscapeRoute p { margin: 0 0 4px; color: rgba(255,255,255,.7); font-size: 13px; }
+.landscapeRoute strong { font-family: var(--font-home-body); font-size: var(--type-home-body); font-weight: 500; line-height: 1.6; }
+.landscapeRoute > a { display: inline-flex; align-items: center; gap: 8px; color: white; font-size: var(--type-home-label); font-weight: 600; white-space: nowrap; }
 .landscapeRoute > a svg { width: 16px; height: 16px; }
 
 .videoCredits {
@@ -625,7 +636,8 @@
   gap: 7px;
   margin: 10px 2px 0;
   color: rgba(255,255,255,.5);
-  font-size: 9px;
+  font-size: var(--type-home-caption);
+  line-height: 1.5;
 }
 
 .videoCredits a { text-decoration: underline; text-underline-offset: 2px; }
@@ -650,8 +662,7 @@
   .mobileMenu { display: block; }
   .hero { justify-content: flex-start; padding: 118px 20px 112px; }
   .heroContent { width: 100%; margin-top: 2vh; }
-  .heroTitle { font-size: clamp(62px, 20vw, 92px); }
-  .heroLead { max-width: 32ch; font-size: 16px; }
+  .heroLead { max-width: 32ch; }
   .heroOrnament { top: auto; right: -18%; bottom: 118px; width: 92vw; height: 25vh; opacity: .58; }
   .heritageCrop { border-radius: 28px; }
   .stats { gap: 10px; }
@@ -673,9 +684,8 @@
   .primaryCta { padding: 12px 16px; }
   .stats { margin-top: 24px; }
   .statCard > svg { width: 22px; height: 22px; }
-  .statCard p { font-size: 10px; }
+  .statCard p { font-size: var(--type-home-caption); }
   .heroOrnament { right: -28%; width: 108vw; }
-  .capabilityHeader h2 { font-size: 54px; }
   .tags { max-width: 76%; }
   .landscapeRoute { align-items: flex-start; }
 }

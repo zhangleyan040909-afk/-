@@ -11,127 +11,17 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
+import {
+  getImageMotionRecipe,
+  type ImageMotionRecipe,
+  type MotionAccent,
+} from "./image-motion-recipes";
 import styles from "./animated-image-hero.module.css";
 
+/** Retained for carousel/topic semantics only. Image motion is never selected from this value. */
 export type AnimatedHeroProfile = "weave" | "song" | "build" | "patterns" | "people" | "field";
 
 type ImageStatus = "loading" | "loaded" | "error";
-
-type MotionProfile = {
-  fit: "cover" | "contain";
-  objectPosition: string;
-  farSolid: string;
-  farFade: string;
-  middleStart: string;
-  middleSolidStart: string;
-  middleSolidEnd: string;
-  middleEnd: string;
-  foregroundStart: string;
-  foregroundSolid: string;
-  focusX: number;
-  focusY: number;
-  ripple?: { x: string; y: string };
-  paths?: string[];
-};
-
-const MOTION_PROFILES: Record<AnimatedHeroProfile, MotionProfile> = {
-  weave: {
-    fit: "contain",
-    objectPosition: "50% 50%",
-    farSolid: "31%",
-    farFade: "51%",
-    middleStart: "21%",
-    middleSolidStart: "38%",
-    middleSolidEnd: "72%",
-    middleEnd: "88%",
-    foregroundStart: "67%",
-    foregroundSolid: "85%",
-    focusX: 0.5,
-    focusY: 0.56,
-  },
-  song: {
-    fit: "cover",
-    objectPosition: "50% 46%",
-    farSolid: "36%",
-    farFade: "56%",
-    middleStart: "25%",
-    middleSolidStart: "42%",
-    middleSolidEnd: "74%",
-    middleEnd: "89%",
-    foregroundStart: "70%",
-    foregroundSolid: "87%",
-    focusX: 0.52,
-    focusY: 0.58,
-    ripple: { x: "52%", y: "61%" },
-  },
-  build: {
-    fit: "cover",
-    objectPosition: "50% 48%",
-    farSolid: "30%",
-    farFade: "49%",
-    middleStart: "18%",
-    middleSolidStart: "33%",
-    middleSolidEnd: "78%",
-    middleEnd: "91%",
-    foregroundStart: "72%",
-    foregroundSolid: "88%",
-    focusX: 0.5,
-    focusY: 0.48,
-    paths: [
-      "M 18 78 C 28 66 38 55 50 27 C 60 52 72 65 84 78",
-      "M 4 69 C 22 58 38 63 52 56 S 78 60 96 51",
-      "M 18 80 C 30 68 40 43 48 18 C 57 43 68 68 82 80",
-    ],
-  },
-  patterns: {
-    fit: "contain",
-    objectPosition: "50% 50%",
-    farSolid: "32%",
-    farFade: "52%",
-    middleStart: "20%",
-    middleSolidStart: "36%",
-    middleSolidEnd: "76%",
-    middleEnd: "90%",
-    foregroundStart: "69%",
-    foregroundSolid: "86%",
-    focusX: 0.5,
-    focusY: 0.5,
-  },
-  people: {
-    fit: "cover",
-    objectPosition: "50% 46%",
-    farSolid: "35%",
-    farFade: "54%",
-    middleStart: "24%",
-    middleSolidStart: "40%",
-    middleSolidEnd: "76%",
-    middleEnd: "90%",
-    foregroundStart: "70%",
-    foregroundSolid: "87%",
-    focusX: 0.5,
-    focusY: 0.58,
-  },
-  field: {
-    fit: "cover",
-    objectPosition: "50% 50%",
-    farSolid: "42%",
-    farFade: "60%",
-    middleStart: "34%",
-    middleSolidStart: "49%",
-    middleSolidEnd: "77%",
-    middleEnd: "91%",
-    foregroundStart: "73%",
-    foregroundSolid: "88%",
-    focusX: 0.5,
-    focusY: 0.54,
-    ripple: { x: "50%", y: "72%" },
-    paths: [
-      "M 2 68 C 18 62 30 74 46 66 S 72 58 98 69",
-      "M 2 72 C 20 64 34 70 49 63 S 76 61 98 68",
-      "M 1 66 C 17 58 32 72 48 64 S 74 59 99 67",
-    ],
-  },
-};
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const lerp = (from: number, to: number, amount: number) => from + (to - from) * amount;
@@ -139,6 +29,8 @@ const smoothstep = (value: number) => {
   const progress = clamp(value, 0, 1);
   return progress * progress * (3 - 2 * progress);
 };
+
+const cycle = (value: number) => ((value % 1) + 1) % 1;
 
 export function useImagePreload(src: string) {
   const [result, setResult] = useState<{ src: string; status: ImageStatus }>({
@@ -204,6 +96,8 @@ export function useRafFade(
   running: boolean,
   reduceMotion: boolean,
   sourceKey: string,
+  fadeMs: number,
+  reducedFadeMs: number,
 ) {
   const animationFrameRef = useRef<number | null>(null);
 
@@ -222,7 +116,8 @@ export function useRafFade(
 
     if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
     const currentOpacity = clamp(Number.parseFloat(node.style.opacity || "0") || 0, 0, 1);
-    const duration = (reduceMotion ? 200 : 600) * Math.max(0.12, 1 - currentOpacity);
+    const baseDuration = reduceMotion ? reducedFadeMs : fadeMs;
+    const duration = Math.max(16, baseDuration * Math.max(0.12, 1 - currentOpacity));
     const startedAt = performance.now();
 
     const tick = (now: number) => {
@@ -238,14 +133,20 @@ export function useRafFade(
       if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
       animationFrameRef.current = null;
     };
-  }, [ready, reduceMotion, rootRef, running, sourceKey]);
+  }, [fadeMs, ready, reduceMotion, reducedFadeMs, rootRef, running, sourceKey]);
 }
+
+const accentEnvelope = (phase: number) => {
+  if (phase < 0.1) return smoothstep(phase / 0.1);
+  if (phase > 0.9) return 1 - smoothstep((phase - 0.9) / 0.1);
+  return 1;
+};
 
 export function usePointerParallax(
   rootRef: RefObject<HTMLElement | null>,
   running: boolean,
   reduceMotion: boolean,
-  profile: MotionProfile,
+  recipe: ImageMotionRecipe,
 ) {
   const animationFrameRef = useRef<number | null>(null);
   const resizeFrameRef = useRef<number | null>(null);
@@ -260,22 +161,16 @@ export function usePointerParallax(
     if (!node) return;
 
     const reset = () => {
-      node.style.setProperty("--far-x", "0px");
-      node.style.setProperty("--far-y", "0px");
-      node.style.setProperty("--middle-x", "0px");
-      node.style.setProperty("--middle-y", "0px");
-      node.style.setProperty("--middle-scale", "1");
-      node.style.setProperty("--foreground-x", "0px");
-      node.style.setProperty("--foreground-y", "0px");
-      node.style.setProperty("--focus-strength", "0");
-      node.style.setProperty("--focus-opacity", "0");
-      node.style.setProperty("--focus-scale", "1");
-      node.style.setProperty("--line-offset", "0");
-      node.style.setProperty("--line-opacity", "0.18");
-      node.style.setProperty("--path-distance", "0%");
-      node.style.setProperty("--path-opacity", "0");
-      node.style.setProperty("--ripple-opacity", "0");
-      node.style.setProperty("--ripple-scale", "0.55");
+      recipe.layers.forEach((_, index) => {
+        node.style.setProperty(`--layer-${index}-x`, "0px");
+        node.style.setProperty(`--layer-${index}-y`, "0px");
+        node.style.setProperty(`--layer-${index}-scale`, "1");
+      });
+      (recipe.accents ?? []).forEach((_, index) => {
+        node.style.setProperty(`--accent-${index}-opacity`, "0");
+        node.style.setProperty(`--accent-${index}-phase`, "0");
+        node.style.setProperty(`--accent-${index}-scale`, "0.72");
+      });
     };
 
     if (reduceMotion) {
@@ -287,7 +182,8 @@ export function usePointerParallax(
 
     const updateMotionScale = () => {
       const coarse = window.matchMedia("(pointer: coarse)").matches;
-      motionScaleRef.current = coarse || window.innerWidth <= 768 ? 0.36 : 1;
+      const mobileScale = recipe.timing?.mobileScale ?? 0.35;
+      motionScaleRef.current = coarse || window.innerWidth <= 768 ? mobileScale : 1;
     };
 
     const handleResize = () => {
@@ -299,13 +195,20 @@ export function usePointerParallax(
     };
 
     const handlePointerMove = (event: globalThis.PointerEvent) => {
-      const rect = node.getBoundingClientRect();
+      if (event.pointerType === "touch") return;
       const x = clamp((event.clientX / window.innerWidth) * 2 - 1, -1, 1);
       const y = clamp((event.clientY / window.innerHeight) * 2 - 1, -1, 1);
-      const localX = clamp((event.clientX - rect.left) / rect.width, 0, 1);
-      const localY = clamp((event.clientY - rect.top) / rect.height, 0, 1);
-      const distance = Math.hypot(localX - profile.focusX, localY - profile.focusY);
-      targetRef.current = { x, y, focus: clamp(1 - distance / 0.44, 0, 1) };
+      let focus = 0;
+
+      if (recipe.focus) {
+        const rect = node.getBoundingClientRect();
+        const localX = clamp((event.clientX - rect.left) / Math.max(rect.width, 1), 0, 1);
+        const localY = clamp((event.clientY - rect.top) / Math.max(rect.height, 1), 0, 1);
+        const distance = Math.hypot(localX - recipe.focus.center[0], localY - recipe.focus.center[1]);
+        focus = clamp(1 - distance / Math.max(recipe.focus.radius, 0.001), 0, 1);
+      }
+
+      targetRef.current = { x, y, focus };
     };
 
     const handlePointerLeave = () => {
@@ -321,8 +224,10 @@ export function usePointerParallax(
       const delta = lastFrameRef.current === null ? 16.667 : clamp(now - lastFrameRef.current, 0, 50);
       lastFrameRef.current = now;
       activeElapsedRef.current += delta;
-      const pointerAlpha = 1 - Math.pow(1 - 0.06, delta / 16.667);
-      const focusAlpha = 1 - Math.pow(1 - 0.055, delta / 16.667);
+
+      const configuredLerp = clamp(recipe.timing?.lerp ?? 0.055, 0.01, 0.2);
+      const pointerAlpha = 1 - Math.pow(1 - configuredLerp, delta / 16.667);
+      const focusAlpha = 1 - Math.pow(1 - Math.max(0.04, configuredLerp - 0.005), delta / 16.667);
       const current = currentRef.current;
       const target = targetRef.current;
       current.x = lerp(current.x, target.x, pointerAlpha);
@@ -330,46 +235,52 @@ export function usePointerParallax(
       current.focus = lerp(current.focus, target.focus, focusAlpha);
 
       const elapsed = activeElapsedRef.current;
-      const scale = motionScaleRef.current;
-      const farDrift = Math.sin((elapsed / 21000) * Math.PI * 2) * 2.2 * scale;
-      const breath = 1.005 + ((Math.sin((elapsed / 19000) * Math.PI * 2) + 1) / 2) * 0.006;
-      const focusShift = current.focus * 3.5 * scale;
-      const pathPhase = (elapsed % 8000) / 8000;
-      const pathOpacity = pathPhase < 0.08
-        ? 0
-        : pathPhase < 0.16
-          ? smoothstep((pathPhase - 0.08) / 0.08) * 0.72
-          : pathPhase < 0.84
-            ? 0.72
-            : pathPhase < 0.92
-              ? (1 - smoothstep((pathPhase - 0.84) / 0.08)) * 0.72
-              : 0;
-      const ripplePhase = (elapsed % 5200) / 5200;
-      const rippleProgress = clamp((ripplePhase - 0.12) / 0.76, 0, 1);
-      const rippleOpacity = ripplePhase < 0.12 || ripplePhase >= 0.88
-        ? 0
-        : ripplePhase < 0.24
-          ? smoothstep((ripplePhase - 0.12) / 0.12) * 0.32
-          : ripplePhase < 0.78
-            ? lerp(0.32, 0.08, (ripplePhase - 0.24) / 0.54)
-            : (1 - smoothstep((ripplePhase - 0.78) / 0.1)) * 0.08;
+      const motionScale = motionScaleRef.current;
 
-      node.style.setProperty("--far-x", `${-current.x * 4 * scale + farDrift}px`);
-      node.style.setProperty("--far-y", `${-current.y * 2.5 * scale}px`);
-      node.style.setProperty("--middle-x", `${-current.x * 8 * scale + focusShift}px`);
-      node.style.setProperty("--middle-y", `${-current.y * 5 * scale - focusShift * 0.35}px`);
-      node.style.setProperty("--middle-scale", String(breath));
-      node.style.setProperty("--foreground-x", `${-current.x * 12 * scale - focusShift}px`);
-      node.style.setProperty("--foreground-y", `${-current.y * 7 * scale + focusShift * 0.45}px`);
-      node.style.setProperty("--focus-strength", current.focus.toFixed(3));
-      node.style.setProperty("--focus-opacity", (current.focus * 0.72).toFixed(3));
-      node.style.setProperty("--focus-scale", (1 + current.focus * 0.06).toFixed(3));
-      node.style.setProperty("--line-offset", String(-((elapsed / 5400) % 1)));
-      node.style.setProperty("--line-opacity", (0.18 + current.focus * 0.34).toFixed(3));
-      node.style.setProperty("--path-distance", `${(pathPhase * 100).toFixed(3)}%`);
-      node.style.setProperty("--path-opacity", pathOpacity.toFixed(3));
-      node.style.setProperty("--ripple-opacity", rippleOpacity.toFixed(3));
-      node.style.setProperty("--ripple-scale", (0.55 + smoothstep(rippleProgress) * 0.63).toFixed(3));
+      recipe.layers.forEach((layer, index) => {
+        let idleX = 0;
+        let idleY = 0;
+        if (layer.idle) {
+          const idlePhase = (elapsed / Math.max(layer.idle.periodMs, 1000)) * Math.PI * 2
+            + (layer.idle.phase ?? 0) * Math.PI * 2;
+          idleX = Math.sin(idlePhase) * layer.idle.xPx * motionScale;
+          idleY = Math.cos(idlePhase) * layer.idle.yPx * motionScale;
+        }
+
+        let layerScale = 1;
+        if (layer.breath) {
+          const breathPhase = (elapsed / Math.max(layer.breath.periodMs, 1000)) * Math.PI * 2
+            + (layer.breath.phase ?? 0) * Math.PI * 2;
+          const rawScale = layer.breath.min
+            + ((Math.sin(breathPhase) + 1) / 2) * (layer.breath.max - layer.breath.min);
+          layerScale = 1 + (rawScale - 1) * motionScale;
+        }
+
+        const x = current.x * layer.pointer.xPx * motionScale + idleX;
+        const y = current.y * layer.pointer.yPx * motionScale + idleY;
+        node.style.setProperty(`--layer-${index}-x`, `${x.toFixed(3)}px`);
+        node.style.setProperty(`--layer-${index}-y`, `${y.toFixed(3)}px`);
+        node.style.setProperty(`--layer-${index}-scale`, layerScale.toFixed(5));
+      });
+
+      (recipe.accents ?? []).forEach((accent, index) => {
+        const phase = cycle(elapsed / Math.max(accent.durationMs, 1000) + (accent.phase ?? 0));
+        const focusMultiplier = 1 + current.focus * (accent.focusBoost ?? 0);
+        let opacity = accent.opacity * accentEnvelope(phase) * focusMultiplier;
+        let scale = 1;
+
+        if (accent.kind === "glint") {
+          opacity *= Math.pow(Math.sin(Math.PI * phase), 2);
+        } else if (accent.kind === "ripple") {
+          opacity *= Math.pow(Math.sin(Math.PI * phase), 2);
+          scale = 0.72 + smoothstep(phase) * 0.48;
+        }
+
+        node.style.setProperty(`--accent-${index}-opacity`, clamp(opacity, 0, 1).toFixed(3));
+        node.style.setProperty(`--accent-${index}-phase`, (-phase).toFixed(4));
+        node.style.setProperty(`--accent-${index}-scale`, scale.toFixed(4));
+      });
+
       animationFrameRef.current = requestAnimationFrame(tick);
     };
 
@@ -386,7 +297,77 @@ export function usePointerParallax(
       lastFrameRef.current = null;
       targetRef.current = { x: 0, y: 0, focus: 0 };
     };
-  }, [profile, reduceMotion, rootRef, running]);
+  }, [recipe, reduceMotion, rootRef, running]);
+}
+
+const layerStyle = (recipe: ImageMotionRecipe, index: number): CSSProperties => {
+  const layer = recipe.layers[index];
+  return {
+    "--layer-x": `var(--layer-${index}-x, 0px)`,
+    "--layer-y": `var(--layer-${index}-y, 0px)`,
+    "--layer-scale": `var(--layer-${index}-scale, 1)`,
+    WebkitMaskImage: layer.mask.image,
+    maskImage: layer.mask.image,
+    WebkitMaskPosition: layer.mask.position ?? "center",
+    maskPosition: layer.mask.position ?? "center",
+    WebkitMaskSize: layer.mask.size ?? "100% 100%",
+    maskSize: layer.mask.size ?? "100% 100%",
+    WebkitMaskRepeat: layer.mask.repeat ?? "no-repeat",
+    maskRepeat: layer.mask.repeat ?? "no-repeat",
+    transformOrigin: layer.transformOrigin ?? "50% 50%",
+    opacity: layer.opacity ?? 1,
+  } as CSSProperties;
+};
+
+const accentStyle = (accent: MotionAccent, index: number): CSSProperties => ({
+  "--accent-opacity": `var(--accent-${index}-opacity, 0)`,
+  "--accent-phase": `var(--accent-${index}-phase, 0)`,
+  "--accent-scale": `var(--accent-${index}-scale, 0.72)`,
+  "--accent-color": accent.color ?? "rgb(244 217 164 / 0.8)",
+  "--accent-stroke-width": accent.strokeWidth ?? 0.4,
+} as CSSProperties);
+
+function AccentGraphic({ accent, index }: { accent: MotionAccent; index: number }) {
+  const style = accentStyle(accent, index);
+
+  if (accent.kind === "ripple") {
+    return (
+      <span className={styles.rippleAccent} style={style} aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <ellipse
+            cx={accent.center[0] * 100}
+            cy={accent.center[1] * 100}
+            rx={(accent.size[0] * 100) / 2}
+            ry={(accent.size[1] * 100) / 2}
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+      </span>
+    );
+  }
+
+  return (
+    <span className={styles.pathAccent} data-kind={accent.kind} style={style} aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path
+          className={styles.accentGuide}
+          d={accent.d}
+          pathLength="1"
+          strokeDasharray={accent.kind === "path" ? (accent.dash ?? "0.04 0.08") : "none"}
+          vectorEffect="non-scaling-stroke"
+        />
+        {accent.kind === "glint" ? (
+          <path
+            className={styles.accentGlint}
+            d={accent.d}
+            pathLength="1"
+            strokeDasharray={accent.segment ?? "0.045 0.955"}
+            vectorEffect="non-scaling-stroke"
+          />
+        ) : null}
+      </svg>
+    </span>
+  );
 }
 
 export function AnimatedImageHero({
@@ -394,8 +375,6 @@ export function AnimatedImageHero({
   alt,
   width,
   height,
-  profile,
-  sequence,
   active,
   priority = false,
 }: {
@@ -403,8 +382,6 @@ export function AnimatedImageHero({
   alt: string;
   width: number;
   height: number;
-  profile: AnimatedHeroProfile;
-  sequence: number;
   active: boolean;
   priority?: boolean;
 }) {
@@ -412,41 +389,37 @@ export function AnimatedImageHero({
   const reduceMotion = Boolean(useReducedMotion());
   const status = useImagePreload(src);
   const running = useVisibilityPause(rootRef, active);
-  const motionProfile = MOTION_PROFILES[profile];
-  const motionPath = motionProfile.paths?.[sequence % motionProfile.paths.length];
-  const sourceRatio = width / height;
-  const preserveFullFrame = sourceRatio < 0.9 || sourceRatio > 2.1;
+  const recipe = useMemo(() => getImageMotionRecipe(src, width, height), [height, src, width]);
 
-  useRafFade(rootRef, status !== "loading", running, reduceMotion, src);
-  usePointerParallax(rootRef, running, reduceMotion, motionProfile);
+  useRafFade(
+    rootRef,
+    status !== "loading",
+    running,
+    reduceMotion,
+    src,
+    recipe.timing?.fadeMs ?? 600,
+    recipe.timing?.reducedFadeMs ?? 200,
+  );
+  usePointerParallax(rootRef, running, reduceMotion, recipe);
 
   const sceneStyle = useMemo(
     () => ({
-      "--object-position": motionProfile.objectPosition,
-      "--object-fit": preserveFullFrame ? "contain" : motionProfile.fit,
-      "--far-solid": motionProfile.farSolid,
-      "--far-fade": motionProfile.farFade,
-      "--middle-start": motionProfile.middleStart,
-      "--middle-solid-start": motionProfile.middleSolidStart,
-      "--middle-solid-end": motionProfile.middleSolidEnd,
-      "--middle-end": motionProfile.middleEnd,
-      "--foreground-start": motionProfile.foregroundStart,
-      "--foreground-solid": motionProfile.foregroundSolid,
-      "--ripple-x": motionProfile.ripple?.x ?? "50%",
-      "--ripple-y": motionProfile.ripple?.y ?? "70%",
-      "--source-ratio": String(sourceRatio),
+      "--object-position": recipe.objectPosition,
+      "--object-fit": recipe.fit,
+      backgroundColor: recipe.fallbackColor,
       opacity: 0,
     }) as CSSProperties,
-    [motionProfile, preserveFullFrame, sourceRatio],
+    [recipe],
   );
 
   return (
     <div
       ref={rootRef}
       className={styles.animatedHero}
-      data-profile={profile}
+      data-fit={recipe.fit}
       data-running={running ? "true" : "false"}
       data-status={status}
+      data-recipe={recipe.layers.length || recipe.accents?.length ? "custom" : "still"}
       style={sceneStyle}
       aria-busy={status === "loading"}
     >
@@ -454,6 +427,13 @@ export function AnimatedImageHero({
         <span className={styles.fallback} role="img" aria-label={alt} />
       ) : (
         <>
+          {recipe.fit === "contain" ? (
+            <span
+              className={styles.bleedBackdrop}
+              style={{ backgroundImage: `url(${src})` }}
+              aria-hidden="true"
+            />
+          ) : null}
           <img
             className={styles.baseImage}
             src={src}
@@ -466,27 +446,20 @@ export function AnimatedImageHero({
 
           {active && status === "loaded" ? (
             <>
-              <span className={`${styles.visualLayer} ${styles.farLayer}`} aria-hidden="true">
-                <img src={src} alt="" width={width} height={height} decoding="async" />
-              </span>
-              <span className={`${styles.visualLayer} ${styles.middleLayer}`} aria-hidden="true">
-                <img src={src} alt="" width={width} height={height} decoding="async" />
-              </span>
-              <span className={`${styles.visualLayer} ${styles.foregroundLayer}`} aria-hidden="true">
-                <img src={src} alt="" width={width} height={height} decoding="async" />
-              </span>
-
-              {motionPath ? (
-                <span className={styles.pathLayer} aria-hidden="true">
-                  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <path d={motionPath} pathLength="1" vectorEffect="non-scaling-stroke" />
-                  </svg>
-                  <i style={{ offsetPath: `path("${motionPath}")` }} />
+              {recipe.layers.map((layer, index) => (
+                <span
+                  className={styles.visualLayer}
+                  data-layer={layer.id}
+                  style={layerStyle(recipe, index)}
+                  key={layer.id}
+                  aria-hidden="true"
+                >
+                  <img src={src} alt="" width={width} height={height} decoding="async" />
                 </span>
-              ) : null}
-
-              {motionProfile.ripple ? <span className={styles.ripple} aria-hidden="true" /> : null}
-              {motionPath || motionProfile.ripple ? <span className={styles.focusNode} aria-hidden="true" /> : null}
+              ))}
+              {(recipe.accents ?? []).map((accent, index) => (
+                <AccentGraphic accent={accent} index={index} key={accent.id} />
+              ))}
             </>
           ) : null}
         </>

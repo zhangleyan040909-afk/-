@@ -99,6 +99,7 @@ export function TopicStoryCarousel({
     <div
       ref={carouselRef}
       className={`${styles.storyCarousel} ${isPaused ? styles.storyCarouselPaused : ""}`}
+      data-profile={profile}
       role="region"
       aria-roledescription="轮播"
       aria-label={`${title}文化线索图文轮播`}
@@ -137,8 +138,6 @@ export function TopicStoryCarousel({
                       alt={slide.media.alt}
                       width={slide.media.width}
                       height={slide.media.height}
-                      profile={profile}
-                      sequence={index}
                       active={index === activeIndex}
                       priority={index === 0}
                     />
