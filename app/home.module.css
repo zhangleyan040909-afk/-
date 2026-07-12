@@ -376,7 +376,7 @@
   position: absolute;
   top: -88px;
   right: 0;
-  width: 100vw;
+  width: max(1487px, 100vw);
   max-width: none;
   height: auto;
   transform: translate(calc(var(--mx) * 10px), calc(var(--my) * 7px));
@@ -1148,7 +1148,7 @@
   }
 
   .structureImage {
-    width: 1180px;
+    width: 1487px;
   }
 
   .structureDetail {

@@ -271,20 +271,20 @@ function SoundFieldCanvas({
       if (active || ripples.length > 0) frame = requestAnimationFrame(draw);
     };
 
-    const observer = new ResizeObserver(() => {
+    const onResize = () => {
       resize();
       cancelAnimationFrame(frame);
       startedAt = performance.now();
       frame = requestAnimationFrame(draw);
-    });
-    observer.observe(host);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
     host.addEventListener("pointerdown", addRipple, { passive: true });
     resize();
     frame = requestAnimationFrame(draw);
 
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      window.removeEventListener("resize", onResize);
       host.removeEventListener("pointerdown", addRipple);
     };
   }, [active, hostRef, pointerRef]);
@@ -338,10 +338,9 @@ function JourneyCanvas({ activeTheme }: { activeTheme: ThemeId }) {
       });
     };
 
-    const observer = new ResizeObserver(draw);
-    observer.observe(host);
+    window.addEventListener("resize", draw, { passive: true });
     draw();
-    return () => observer.disconnect();
+    return () => window.removeEventListener("resize", draw);
   }, [activeTheme]);
 
   return <canvas ref={canvasRef} className={styles.journeyCanvas} aria-hidden="true" />;
@@ -392,13 +391,12 @@ function MiniWave({ active }: { active: boolean }) {
       if (active) frame = requestAnimationFrame(draw);
     };
 
-    const observer = new ResizeObserver(resize);
-    observer.observe(host);
+    window.addEventListener("resize", resize, { passive: true });
     resize();
     frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      window.removeEventListener("resize", resize);
     };
   }, [active]);
 
