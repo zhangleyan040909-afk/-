@@ -10,59 +10,97 @@ async function render(pathname = "/") {
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request(`http://localhost${pathname}`, {
-      headers: { accept: "text/html" },
-    }),
-    {
-      ASSETS: {
-        fetch: async () => new Response("Not found", { status: 404 }),
-      },
-    },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
+    new Request(`http://localhost${pathname}`, { headers: { accept: "text/html" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
   );
 }
 
-test("server-renders the heritage landing page", async () => {
+test("server-renders the cinematic heritage landing page", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
   assert.match(html, /<title>听见八桂｜广西非遗文化声景<\/title>/);
-  assert.match(html, /听见八桂/);
   assert.match(html, /山有回声，锦有经纬/);
-  assert.match(html, /壮锦图案/);
+  assert.match(html, /经纬壮锦/);
   assert.match(html, /侗族大歌/);
   assert.match(html, /侗族建筑/);
-  assert.match(html, /山水风光/);
+  assert.match(html, /与山河共生/);
+  assert.match(html, /打开田野路线/);
+  assert.equal((html.match(/<video\b/g) ?? []).length, 2);
+  assert.doesNotMatch(html, /<video[^>]*\sloop(?:=|\s|>)/i);
   assert.doesNotMatch(html, /Starter Project|Your site is taking shape|react-loading-skeleton/);
 });
 
-test("keeps the homepage interactive, responsive, and asset-backed", async () => {
-  const [page, experience, css, layout] = await Promise.all([
+test("uses the requested rAF video crossfade, blur text, glass, and reduced-motion fallbacks", async () => {
+  const [page, landing, fadingVideo, blurText, css, layout] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/HeritageLanding.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/FadingVideo.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/BlurText.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/home.module.css", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
   ]);
 
   assert.match(page, /<HeritageLanding \/>/);
-  assert.match(experience, /^"use client";/);
-  assert.match(experience, /aria-pressed=\{soundscapeActive\}/);
-  assert.match(experience, /requestAnimationFrame/);
-  assert.match(experience, /soundscape-timber-merge\.png/);
-  assert.match(experience, /<canvas/);
+  assert.match(landing, /^"use client";/);
+  assert.match(landing, /framer-motion/);
+  assert.match(landing, /aria-pressed=\{soundscapeActive\}/);
+  assert.match(landing, /--pointer-x/);
+  assert.match(fadingVideo, /FADE_MS = 500/);
+  assert.match(fadingVideo, /FADE_OUT_LEAD = 0\.55/);
+  assert.match(fadingVideo, /requestAnimationFrame/);
+  assert.match(fadingVideo, /cancelAnimationFrame/);
+  assert.match(fadingVideo, /addEventListener\("loadeddata"/);
+  assert.match(fadingVideo, /addEventListener\("timeupdate"/);
+  assert.match(fadingVideo, /addEventListener\("ended"/);
+  assert.doesNotMatch(fadingVideo, /\sloop(?:=|\s|>)/);
+  assert.match(blurText, /IntersectionObserver/);
+  assert.match(blurText, /blur\(10px\).*blur\(5px\).*blur\(0px\)/s);
+  assert.match(css, /\.liquidGlass/);
+  assert.match(css, /backdrop-filter:\s*blur\(50px\)/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(css, /@media \(pointer:\s*coarse\)/);
+  assert.match(css, /@media \(max-width:\s*780px\)/);
   assert.match(layout, /听见八桂｜广西非遗文化声景/);
+});
 
-  await Promise.all([
-    access(new URL("../public/soundscape-timber-merge.png", import.meta.url)),
-    access(new URL("../public/heritage-divider-v2.png", import.meta.url)),
-    access(new URL("../public/motif-panels-v2.png", import.meta.url)),
-  ]);
+const topicCases = [
+  ["/weave", "经纬藏山", "zhuang-brocade-loom-binyang-hero.webp"],
+  ["/song", "众声成寨", "dong-grand-song-smithsonian-01.webp"],
+  ["/build", "桥楼入云", "chengyang-bridge-hero.webp"],
+  ["/patterns", "纹样有信", "motif-panels-v2.png"],
+  ["/people", "手艺有名", "dong-grand-song-smithsonian-01.webp"],
+  ["/field", "入桂有路", "longji-terraces-hero.webp"],
+];
+
+test("renders six image-rich, sourced independent topic pages", async () => {
+  for (const [pathname, title, heroName] of topicCases) {
+    const response = await render(pathname);
+    assert.equal(response.status, 200, pathname);
+    const html = await response.text();
+    assert.match(html, new RegExp(`<h1[^>]*>${title}<\\/h1>`), pathname);
+    assert.match(html, new RegExp(heroName.replaceAll(".", "\\.")), pathname);
+    assert.ok((html.match(/<img\b/g) ?? []).length >= 4, `${pathname} should render at least four images`);
+    assert.match(html, /资料与延伸阅读/, pathname);
+    assert.match(html, /继续沿线探索/, pathname);
+    assert.match(html, /Wikimedia Commons|站内原创视觉/, pathname);
+  }
+});
+
+test("keeps all production media local and present", async () => {
+  const assets = [
+    "public/hero-stage-v2.png",
+    "public/heritage-divider-v2.png",
+    "public/motif-panels-v2.png",
+    "public/videos/longji-terraces-pexels-6981414.mp4",
+    "public/videos/handloom-pexels-3967186.mp4",
+    "public/heritage/weave/zhuang-brocade-loom-binyang-hero.webp",
+    "public/heritage/song/dong-grand-song-smithsonian-01.webp",
+    "public/heritage/build/chengyang-bridge-hero.webp",
+    "public/heritage/landscape/longji-terraces-hero.webp",
+  ];
+  await Promise.all(assets.map((asset) => access(new URL(`../${asset}`, import.meta.url))));
   await assert.rejects(access(new URL("public/_sites-preview", templateRoot)));
 });

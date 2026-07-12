@@ -1,90 +1,271 @@
-import type { CSSProperties } from "react";
-import Link from "next/link";
-import { portals, type Topic } from "./site-data";
+/* eslint-disable @next/next/no-img-element -- Vinext does not provide a stable local image optimizer in Sites preview. */
 
-export function TopicPage({ topic }: { topic: Topic }) {
-  const style = { "--art-focus": topic.artFocus } as CSSProperties;
+import type { CSSProperties, ReactNode } from "react";
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { portals, type Topic } from "./site-data";
+import styles from "./topic.module.css";
+
+type TopicMedia = Topic["hero"];
+
+function MediaCredit({ media, className = "" }: { media: TopicMedia; className?: string }) {
+  const attribution =
+    [media.credit, media.license].filter(Boolean).join(" · ") ||
+    (media.sourceHref ? "查看图片来源" : "");
+  if (!media.caption && !attribution) return null;
 
   return (
-    <main className={`topic-shell ${topic.tone}`} style={style}>
-      <nav className="topic-nav" aria-label="主题导航">
-        <Link className="topic-home" href="/">
-          <span>织歌构</span>
-          <strong>返回首页</strong>
+    <figcaption className={`${styles.mediaCredit} ${className}`}>
+      {media.caption ? <span>{media.caption}</span> : null}
+      {attribution ? (
+        media.sourceHref ? (
+          <a href={media.sourceHref} target="_blank" rel="noreferrer">
+            {attribution} <ArrowUpRight aria-hidden="true" />
+          </a>
+        ) : (
+          <small>{attribution}</small>
+        )
+      ) : null}
+    </figcaption>
+  );
+}
+
+function SectionHeading({
+  id,
+  marker,
+  title,
+  children,
+  inverse = false,
+}: {
+  id: string;
+  marker: string;
+  title: string;
+  children: ReactNode;
+  inverse?: boolean;
+}) {
+  return (
+    <header className={`${styles.sectionHeading} ${inverse ? styles.sectionHeadingInverse : ""}`}>
+      <p>{marker}</p>
+      <div>
+        <h2 id={id}>{title}</h2>
+        <div>{children}</div>
+      </div>
+    </header>
+  );
+}
+
+export function TopicPage({ topic }: { topic: Topic }) {
+  const pageStyle = { "--hero-focus": topic.hero.focalPoint ?? "center" } as CSSProperties;
+  const chapterMedia = topic.gallery.slice(0, topic.chapters.length);
+  const atlasMedia = topic.gallery.slice(topic.chapters.length);
+  const relatedTopics = topic.related
+    .map((slug) => portals.find((item) => item.slug === slug))
+    .filter((item): item is Topic => Boolean(item));
+
+  return (
+    <main className={`${styles.page} ${topic.tone}`} style={pageStyle}>
+      <a className={styles.skipLink} href="#topic-story">
+        跳到专题正文
+      </a>
+
+      <nav className={styles.nav} aria-label="专题导航">
+        <Link className={styles.homeLink} href="/" aria-label="返回听见八桂首页">
+          <span aria-hidden="true">织</span>
+          <strong>听见八桂</strong>
         </Link>
-        <div>
+        <div className={styles.navLinks}>
           {portals.map((item) => (
             <Link
-              className={item.slug === topic.slug ? "is-current" : ""}
+              className={item.slug === topic.slug ? styles.currentNav : ""}
               href={item.href}
               key={item.href}
+              aria-label={`前往${item.title}专题`}
+              aria-current={item.slug === topic.slug ? "page" : undefined}
             >
-              {item.mark}
+              <span>{item.mark}</span>
+              <small>{item.title}</small>
             </Link>
           ))}
         </div>
       </nav>
 
-      <section className="topic-hero">
-        <div className="topic-hero-copy">
-          <p className="seal-line">{topic.mark} / {topic.verse}</p>
-          <h1>{topic.title}</h1>
-          <p>{topic.lead}</p>
+      <header className={styles.hero}>
+        <figure className={`${styles.heroMedia} ${topic.slug === "patterns" ? styles.containHero : ""}`}>
+          <img
+            src={topic.hero.src}
+            alt={topic.hero.alt}
+            width={topic.hero.width}
+            height={topic.hero.height}
+            fetchPriority="high"
+            decoding="async"
+          />
+          <MediaCredit media={topic.hero} className={styles.heroCredit} />
+        </figure>
+
+        <div className={styles.heroContent}>
+          <div className={styles.heroCopy}>
+            <p className={styles.heroMarker}>
+              <span>{topic.mark}</span>
+              {topic.verse}
+            </p>
+            <h1>{topic.title}</h1>
+            <p className={styles.heroLead}>{topic.lead}</p>
+          </div>
+
+          {topic.facts.length ? (
+            <dl className={styles.factRail} aria-label={`${topic.title}专题速览`}>
+              {topic.facts.map((fact) => (
+                <div key={`${fact.value}-${fact.label}`}>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+
+          <a className={styles.readMore} href="#topic-story">
+            向下阅读 <span aria-hidden="true"><ArrowDown /></span>
+          </a>
         </div>
-        <div className="topic-hero-art" aria-hidden="true">
-          <span className="assembled-tower">
-            <i className="roof roof-one" />
-            <i className="roof roof-two" />
-            <i className="roof roof-three" />
-            <i className="pillar pillar-left" />
-            <i className="pillar pillar-right" />
-            <i className="bridge-line" />
-          </span>
+      </header>
+
+      <section id="topic-story" className={styles.story} aria-labelledby="story-title" tabIndex={-1}>
+        <SectionHeading
+          id="story-title"
+          marker={`${topic.mark} / FIELD STORY`}
+          title="从一条线索，走进正在发生的文化"
+        >
+          <p>
+            图像提供现场，文字保留脉络。沿着工艺、人物与空间继续向里，理解这项非遗如何被记住、使用与传承。
+          </p>
+        </SectionHeading>
+
+        <div className={styles.chapterFlow}>
+          {topic.chapters.map((chapter, index) => {
+            const media = chapterMedia[index];
+            const isWideMedia = Boolean(media && media.width / media.height > 2.6);
+            return (
+              <article className={`${styles.chapter} ${isWideMedia ? styles.wideChapter : ""}`} key={chapter.title}>
+                <div className={styles.chapterCopy}>
+                  <p className={styles.chapterIndex}>
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    {chapter.eyebrow}
+                  </p>
+                  <h3>{chapter.title}</h3>
+                  <p>{chapter.body}</p>
+                </div>
+
+                {media ? (
+                  <figure className={styles.chapterMedia}>
+                    <img
+                      src={media.src}
+                      alt={media.alt}
+                      width={media.width}
+                      height={media.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <MediaCredit media={media} />
+                  </figure>
+                ) : null}
+              </article>
+            );
+          })}
         </div>
       </section>
 
-      <section className="topic-grid" aria-label={`${topic.title} 内容`}>
-        <div className="article-flow">
-          {topic.chapters.map((chapter) => (
-            <article className="chapter" key={chapter.title}>
-              <span>{chapter.eyebrow}</span>
-              <h2>{chapter.title}</h2>
-              <p>{chapter.body}</p>
+      {atlasMedia.length ? (
+        <section className={styles.mediaAtlas} aria-labelledby="atlas-title">
+          <SectionHeading id="atlas-title" marker="FIELD FRAGMENTS" title="现场切片" inverse>
+            <p>器物、手势、声场与建筑细部共同构成一份持续生长的视觉档案。</p>
+          </SectionHeading>
+          <div className={styles.atlasGrid}>
+            {atlasMedia.map((media, index) => (
+              <figure className={styles.atlasItem} key={`${media.src}-${index}`}>
+                <img
+                  src={media.src}
+                  alt={media.alt}
+                  width={media.width}
+                  height={media.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <MediaCredit media={media} />
+              </figure>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className={styles.fieldwork} aria-labelledby="fieldwork-title">
+        <div className={styles.fieldworkIntro}>
+          <p>{topic.mark} / FIELDWORK</p>
+          <h2 id="fieldwork-title">把问题带到现场</h2>
+          <span>每一次采集都应留下地点、人物、授权与可回访的线索。</span>
+        </div>
+        <ol className={styles.checklist}>
+          {topic.fieldwork.map((item, index) => (
+            <li key={item}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <p>{item}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className={styles.modules} aria-labelledby="modules-title">
+        <SectionHeading id="modules-title" marker="DIGITAL ARCHIVE" title="让素材继续生长">
+          <p>把一次观看延伸为可检索、可聆听、可回到现场的数字入口。</p>
+        </SectionHeading>
+        <div className={styles.moduleList}>
+          {topic.cards.map((card, index) => (
+            <article key={card.title}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <h3>{card.title}</h3>
+              <p>{card.text}</p>
             </article>
           ))}
         </div>
+      </section>
 
-        <aside className="field-panel">
-          <span className="panel-label">实地采集</span>
-          <h2>到现场要带走什么</h2>
-          <ul>
-            {topic.fieldwork.map((item) => (
-              <li key={item}>{item}</li>
+      {relatedTopics.length ? (
+        <section className={styles.related} aria-labelledby="related-title">
+          <div className={styles.relatedHeading}>
+            <p>继续沿线探索</p>
+            <h2 id="related-title">下一页，仍在八桂</h2>
+          </div>
+          <div className={styles.relatedLinks}>
+            {relatedTopics.map((item) => (
+              <Link href={item.href} key={item.slug}>
+                <span>{item.mark}</span>
+                <div>
+                  <strong>{item.title}</strong>
+                  <small>{item.verse}</small>
+                </div>
+                <b aria-hidden="true"><ArrowUpRight /></b>
+              </Link>
             ))}
-          </ul>
-        </aside>
-      </section>
+          </div>
+        </section>
+      ) : null}
 
-      <section className="story-band" aria-label="页面模块">
-        {topic.cards.map((card) => (
-          <article className="story-chip" key={card.title}>
-            <span aria-hidden="true" />
-            <h2>{card.title}</h2>
-            <p>{card.text}</p>
-          </article>
-        ))}
-      </section>
-
-      <section className="source-dock" aria-label="资料来源">
-        <p>行前参考</p>
+      <footer className={styles.sources} aria-labelledby="sources-title">
         <div>
+          <p>REFERENCE DESK</p>
+          <h2 id="sources-title">资料与延伸阅读</h2>
+        </div>
+        <div className={styles.sourceLinks}>
           {topic.sources.map((source) => (
             <a href={source.href} key={source.href} target="_blank" rel="noreferrer">
-              {source.label}
+              <span>{source.label}</span>
+              <b aria-hidden="true"><ArrowUpRight /></b>
             </a>
           ))}
         </div>
-      </section>
+        <Link className={styles.backHome} href="/">
+          返回听见八桂首页
+        </Link>
+      </footer>
     </main>
   );
 }

@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import { TopicPage } from "../TopicPage";
 import { topics } from "../site-data";
+
+export const metadata: Metadata = {
+  title: `${topics.build.title}｜听见八桂`,
+  description: topics.build.lead,
+  openGraph: { images: [topics.build.hero.src] },
+};
 
 export default function BuildPage() {
   return <TopicPage topic={topics.build} />;
