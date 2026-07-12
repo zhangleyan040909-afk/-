@@ -5,14 +5,14 @@
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import type { Topic } from "./site-data";
+import type { MediaAsset, Topic } from "./site-data";
 import styles from "./topic.module.css";
 
 const AUTOPLAY_MS = 5200;
 
 export type TopicStorySlide = {
   chapter: Topic["chapters"][number];
-  media: Topic["gallery"][number];
+  media: Pick<MediaAsset, "src" | "alt" | "width" | "height">;
 };
 
 export function TopicStoryCarousel({
@@ -121,7 +121,6 @@ export function TopicStoryCarousel({
           style={{ transform: `translate3d(-${activeIndex * 100}%, 0, 0)` }}
         >
           {uniqueSlides.map((slide, index) => {
-            const attribution = [slide.media.credit, slide.media.license].filter(Boolean).join(" · ");
             const isPanorama = slide.media.width / slide.media.height > 2.4;
             return (
               <article
@@ -145,16 +144,6 @@ export function TopicStoryCarousel({
                       {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
-                  <figcaption className={styles.storyImageMeta}>
-                    <span>{slide.media.caption}</span>
-                    {slide.media.sourceHref ? (
-                      <a href={slide.media.sourceHref} target="_blank" rel="noreferrer" tabIndex={index === activeIndex ? 0 : -1}>
-                        {attribution || "查看图片来源"}
-                      </a>
-                    ) : (
-                      <small>{attribution}</small>
-                    )}
-                  </figcaption>
                 </figure>
 
                 <div className={styles.storyCopyPanel}>

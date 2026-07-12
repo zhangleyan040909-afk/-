@@ -7,30 +7,6 @@ import { portals, type Topic } from "./site-data";
 import { TopicStoryCarousel, type TopicStorySlide } from "./TopicStoryCarousel";
 import styles from "./topic.module.css";
 
-type TopicMedia = Topic["hero"];
-
-function MediaCredit({ media, className = "" }: { media: TopicMedia; className?: string }) {
-  const attribution =
-    [media.credit, media.license].filter(Boolean).join(" · ") ||
-    (media.sourceHref ? "查看图片来源" : "");
-  if (!media.caption && !attribution) return null;
-
-  return (
-    <figcaption className={`${styles.mediaCredit} ${className}`}>
-      {media.caption ? <span>{media.caption}</span> : null}
-      {attribution ? (
-        media.sourceHref ? (
-          <a href={media.sourceHref} target="_blank" rel="noreferrer">
-            {attribution} <ArrowUpRight aria-hidden="true" />
-          </a>
-        ) : (
-          <small>{attribution}</small>
-        )
-      ) : null}
-    </figcaption>
-  );
-}
-
 function SectionHeading({
   id,
   marker,
@@ -61,7 +37,17 @@ export function TopicPage({ topic }: { topic: Topic }) {
   const storySlides = topic.chapters
     .flatMap<TopicStorySlide>((chapter, index) => {
       const media = chapterMedia[index];
-      return media ? [{ chapter, media }] : [];
+      return media
+        ? [{
+            chapter,
+            media: {
+              src: media.src,
+              alt: media.alt,
+              width: media.width,
+              height: media.height,
+            },
+          }]
+        : [];
     })
     .filter((slide, index, slides) => slides.findIndex((item) => item.media.src === slide.media.src) === index);
   const atlasMedia = topic.gallery.slice(topic.chapters.length);
@@ -170,7 +156,6 @@ export function TopicPage({ topic }: { topic: Topic }) {
                   loading="lazy"
                   decoding="async"
                 />
-                <MediaCredit media={media} />
               </figure>
             ))}
           </div>
@@ -252,19 +237,6 @@ export function TopicPage({ topic }: { topic: Topic }) {
               <b aria-hidden="true"><ArrowUpRight /></b>
             </a>
           ))}
-        </div>
-        <div className={styles.heroSource}>
-          <div>
-            <span>首图与许可</span>
-            <p>{topic.hero.caption}</p>
-          </div>
-          {topic.hero.sourceHref ? (
-            <a href={topic.hero.sourceHref} target="_blank" rel="noreferrer">
-              {[topic.hero.credit, topic.hero.license].filter(Boolean).join(" · ")} <ArrowUpRight aria-hidden="true" />
-            </a>
-          ) : (
-            <small>{[topic.hero.credit, topic.hero.license].filter(Boolean).join(" · ")}</small>
-          )}
         </div>
         <Link className={styles.backHome} href="/">
           返回“听见锦纹里的风雨桥”首页

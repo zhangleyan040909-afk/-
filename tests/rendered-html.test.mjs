@@ -89,7 +89,7 @@ test("renders six image-rich, sourced independent topic pages", async () => {
     assert.equal(new Set(imageSources).size, imageSources.length, `${pathname} should not repeat an image`);
     assert.match(html, /资料与延伸阅读/, pathname);
     assert.match(html, /继续沿线探索/, pathname);
-    assert.match(html, /Wikimedia Commons|站内原创视觉/, pathname);
+    assert.doesNotMatch(html, /Wikimedia Commons|CC BY|已等比缩放|首图与许可/, pathname);
   }
 });
 
@@ -106,6 +106,7 @@ test("uses a unique-image autoplay story carousel and a denser large-number arch
   assert.match(carousel, /IntersectionObserver/);
   assert.match(carousel, /useReducedMotion/);
   assert.match(carousel, /findIndex\(\(item\) => item\.media\.src === slide\.media\.src\)/);
+  assert.doesNotMatch(carousel, /storyImageMeta|media\.credit|media\.license|media\.caption|media\.sourceHref/);
   assert.match(topicCss, /\.storyCarousel/);
   assert.match(topicCss, /\.moduleNumber[\s\S]*font-size:\s*clamp\(72px, 8vw, 112px\)/);
   assert.match(topicCss, /prefers-reduced-motion:\s*reduce/);
