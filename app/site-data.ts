@@ -294,8 +294,8 @@ export const topics: Record<TopicSlug, Topic> = {
   },
   patterns: {
     slug: "patterns", href: "/patterns", mark: "纹", title: "纹样有信", verse: "日月花藤，各有来处", tone: "patterns",
-    lead: "纹样不是脱离语境的装饰。把壮锦的几何单元、侗歌的声部线与木构的檐口轮廓并置，才能看见八桂文化中反复出现的秩序与节奏。",
-    hero: { src: "/motif-panels-v2.png", alt: "由壮锦菱形纹、侗族建筑檐口与水波组成的纹样图谱", width: 1250, height: 1250, caption: "本站视觉图谱：锦纹、声纹与构纹的并置实验。", credit: "听见八桂视觉资产", license: "站内原创视觉" },
+    lead: "纹样不是脱离语境的装饰。把壮锦的几何单元、侗歌的声部线与木构的檐口轮廓并置，才能看见广西多民族文化中反复出现的秩序与节奏。",
+    hero: { src: "/motif-panels-v2.png", alt: "由壮锦菱形纹、侗族建筑檐口与水波组成的纹样图谱", width: 1250, height: 1250, caption: "本站视觉图谱：锦纹、声纹与构纹的并置实验。", credit: "听见锦纹里的风雨桥视觉资产", license: "站内原创视觉" },
     gallery: [image.brocadeWenshan, image.drumTower, image.brocadeMuseum],
     facts: [{ value: "锦纹", label: "经纬织成的重复单元" }, { value: "声纹", label: "多声部形成的时间线" }, { value: "构纹", label: "屋檐、桥廊与柱梁的空间线" }],
     chapters: [

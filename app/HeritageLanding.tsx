@@ -99,10 +99,6 @@ export function HeritageLanding() {
       <span className={styles.pointerAura} aria-hidden="true" />
 
       <nav className={styles.navbar} aria-label="主导航">
-        <Link className={`${styles.logo} ${styles.liquidGlass}`} href="#home" aria-label="听见八桂首页">
-          八
-        </Link>
-
         <div className={`${styles.desktopNav} ${styles.liquidGlass}`}>
           {NAV_LINKS.map((item) => (
             <Link href={item.href} key={item.href}>
@@ -123,8 +119,6 @@ export function HeritageLanding() {
         >
           {menuOpen ? <X /> : <List />}
         </button>
-
-        <span className={styles.navSpacer} aria-hidden="true" />
       </nav>
 
       {menuOpen && (
@@ -169,18 +163,18 @@ export function HeritageLanding() {
         <div id="main-content" className={styles.heroContent}>
           <motion.div className={`${styles.badge} ${styles.liquidGlass}`} {...entrance(0.4)}>
             <span>新章</span>
-            <p>沿经纬、歌声与木构，重读八桂非遗</p>
+            <p>沿锦纹、歌声与桥廊，走进正在发生的广西非遗</p>
           </motion.div>
 
           <BlurText
             id="hero-title"
-            text="听见八桂"
-            segments={["听见", "八桂"]}
+            text="听见锦纹里的风雨桥"
+            segments={["听见", "锦纹里的", "风雨桥"]}
             className={styles.heroTitle}
           />
 
           <motion.p className={styles.heroLead} {...entrance(0.8)}>
-            山有回声，锦有经纬。让传统不只被陈列，而是在指尖、呼吸、桥廊与山水之间重新流动。
+            锦纹里藏着山河，风雨桥收住歌声。让传统不只被陈列，而是在指尖、呼吸、桥廊与山水之间重新流动。
           </motion.p>
 
           <motion.div className={styles.heroActions} {...entrance(1.1)}>

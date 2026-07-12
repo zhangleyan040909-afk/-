@@ -3,7 +3,7 @@ import { TopicPage } from "../TopicPage";
 import { topics } from "../site-data";
 
 export const metadata: Metadata = {
-  title: `${topics.patterns.title}｜听见八桂`,
+  title: `${topics.patterns.title}｜听见锦纹里的风雨桥`,
   description: topics.patterns.lead,
   openGraph: { images: [topics.patterns.hero.src] },
 };

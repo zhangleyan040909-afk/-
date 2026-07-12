@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { portals, type Topic } from "./site-data";
+import { TopicStoryCarousel, type TopicStorySlide } from "./TopicStoryCarousel";
 import styles from "./topic.module.css";
 
 type TopicMedia = Topic["hero"];
@@ -57,6 +58,12 @@ function SectionHeading({
 export function TopicPage({ topic }: { topic: Topic }) {
   const pageStyle = { "--hero-focus": topic.hero.focalPoint ?? "center" } as CSSProperties;
   const chapterMedia = topic.gallery.slice(0, topic.chapters.length);
+  const storySlides = topic.chapters
+    .flatMap<TopicStorySlide>((chapter, index) => {
+      const media = chapterMedia[index];
+      return media ? [{ chapter, media }] : [];
+    })
+    .filter((slide, index, slides) => slides.findIndex((item) => item.media.src === slide.media.src) === index);
   const atlasMedia = topic.gallery.slice(topic.chapters.length);
   const relatedTopics = topic.related
     .map((slug) => portals.find((item) => item.slug === slug))
@@ -69,9 +76,9 @@ export function TopicPage({ topic }: { topic: Topic }) {
       </a>
 
       <nav className={styles.nav} aria-label="专题导航">
-        <Link className={styles.homeLink} href="/" aria-label="返回听见八桂首页">
-          <span aria-hidden="true">织</span>
-          <strong>听见八桂</strong>
+        <Link className={styles.homeLink} href="/" aria-label="返回听见锦纹里的风雨桥首页">
+          <span aria-hidden="true">锦</span>
+          <strong>听见锦纹里的风雨桥</strong>
         </Link>
         <div className={styles.navLinks}>
           {portals.map((item) => (
@@ -99,7 +106,6 @@ export function TopicPage({ topic }: { topic: Topic }) {
             fetchPriority="high"
             decoding="async"
           />
-          <MediaCredit media={topic.hero} className={styles.heroCredit} />
         </figure>
 
         <div className={styles.heroContent}>
@@ -130,48 +136,22 @@ export function TopicPage({ topic }: { topic: Topic }) {
       </header>
 
       <section id="topic-story" className={styles.story} aria-labelledby="story-title" tabIndex={-1}>
-        <SectionHeading
-          id="story-title"
-          marker={`${topic.mark} / FIELD STORY`}
-          title="从一条线索，走进正在发生的文化"
-        >
-          <p>
-            图像提供现场，文字保留脉络。沿着工艺、人物与空间继续向里，理解这项非遗如何被记住、使用与传承。
-          </p>
-        </SectionHeading>
+        <header className={styles.storyIntro}>
+          <div className={styles.storyIntroMark} aria-hidden="true">
+            <span>{topic.mark}</span>
+            <i />
+          </div>
+          <div className={styles.storyIntroCopy}>
+            <h2 id="story-title">
+              从一条线索，<span>走进正在发生的文化</span>
+            </h2>
+            <p>
+              图像提供现场，文字保留脉络。三组互不重复的高清线索会自动流转，也可拖动或手动切换，沿工艺、人物与空间继续向里。
+            </p>
+          </div>
+        </header>
 
-        <div className={styles.chapterFlow}>
-          {topic.chapters.map((chapter, index) => {
-            const media = chapterMedia[index];
-            const isWideMedia = Boolean(media && media.width / media.height > 2.6);
-            return (
-              <article className={`${styles.chapter} ${isWideMedia ? styles.wideChapter : ""}`} key={chapter.title}>
-                <div className={styles.chapterCopy}>
-                  <p className={styles.chapterIndex}>
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    {chapter.eyebrow}
-                  </p>
-                  <h3>{chapter.title}</h3>
-                  <p>{chapter.body}</p>
-                </div>
-
-                {media ? (
-                  <figure className={styles.chapterMedia}>
-                    <img
-                      src={media.src}
-                      alt={media.alt}
-                      width={media.width}
-                      height={media.height}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <MediaCredit media={media} />
-                  </figure>
-                ) : null}
-              </article>
-            );
-          })}
-        </div>
+        <TopicStoryCarousel mark={topic.mark} title={topic.title} slides={storySlides} />
       </section>
 
       {atlasMedia.length ? (
@@ -214,15 +194,26 @@ export function TopicPage({ topic }: { topic: Topic }) {
       </section>
 
       <section className={styles.modules} aria-labelledby="modules-title">
-        <SectionHeading id="modules-title" marker="DIGITAL ARCHIVE" title="让素材继续生长">
-          <p>把一次观看延伸为可检索、可聆听、可回到现场的数字入口。</p>
-        </SectionHeading>
-        <div className={styles.moduleList}>
+        <header className={styles.archiveIntro}>
+          <div className={styles.archiveStamp} aria-hidden="true">
+            <span>{topic.mark}</span>
+            <p>数字档案</p>
+          </div>
+          <div>
+            <h2 id="modules-title">让素材继续生长</h2>
+            <p>把一次观看延伸为可检索、可聆听、可回到现场的数字入口；每一份素材都保留来路，也为下一次采集留下位置。</p>
+          </div>
+        </header>
+        <div className={`${styles.moduleList} ${topic.cards.length === 4 ? styles.moduleListFour : ""}`}>
           {topic.cards.map((card, index) => (
             <article key={card.title}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <h3>{card.title}</h3>
-              <p>{card.text}</p>
+              <span className={styles.moduleNumber}>{String(index + 1).padStart(2, "0")}</span>
+              <div className={styles.moduleCopy}>
+                <p className={styles.moduleLabel}>可检索单元 · {topic.title}</p>
+                <h3>{card.title}</h3>
+                <p>{card.text}</p>
+              </div>
+              <p className={styles.moduleStatus}><span aria-hidden="true" />持续采集中</p>
             </article>
           ))}
         </div>
@@ -232,7 +223,7 @@ export function TopicPage({ topic }: { topic: Topic }) {
         <section className={styles.related} aria-labelledby="related-title">
           <div className={styles.relatedHeading}>
             <p>继续沿线探索</p>
-            <h2 id="related-title">下一页，仍在八桂</h2>
+            <h2 id="related-title">下一页，循纹过桥</h2>
           </div>
           <div className={styles.relatedLinks}>
             {relatedTopics.map((item) => (
@@ -262,8 +253,21 @@ export function TopicPage({ topic }: { topic: Topic }) {
             </a>
           ))}
         </div>
+        <div className={styles.heroSource}>
+          <div>
+            <span>首图与许可</span>
+            <p>{topic.hero.caption}</p>
+          </div>
+          {topic.hero.sourceHref ? (
+            <a href={topic.hero.sourceHref} target="_blank" rel="noreferrer">
+              {[topic.hero.credit, topic.hero.license].filter(Boolean).join(" · ")} <ArrowUpRight aria-hidden="true" />
+            </a>
+          ) : (
+            <small>{[topic.hero.credit, topic.hero.license].filter(Boolean).join(" · ")}</small>
+          )}
+        </div>
         <Link className={styles.backHome} href="/">
-          返回听见八桂首页
+          返回“听见锦纹里的风雨桥”首页
         </Link>
       </footer>
     </main>

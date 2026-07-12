@@ -22,8 +22,8 @@ test("server-renders the cinematic heritage landing page", async () => {
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>听见八桂｜广西非遗文化声景<\/title>/);
-  assert.match(html, /山有回声，锦有经纬/);
+  assert.match(html, /<title>听见锦纹里的风雨桥｜广西非遗文化声景<\/title>/);
+  assert.match(html, /锦纹里藏着山河，风雨桥收住歌声/);
   assert.match(html, /经纬壮锦/);
   assert.match(html, /侗族大歌/);
   assert.match(html, /侗族建筑/);
@@ -49,6 +49,7 @@ test("uses the requested rAF video crossfade, blur text, glass, and reduced-moti
   assert.match(landing, /framer-motion/);
   assert.match(landing, /aria-pressed=\{soundscapeActive\}/);
   assert.match(landing, /--pointer-x/);
+  assert.doesNotMatch(landing, /styles\.logo|navSpacer/);
   assert.match(fadingVideo, /FADE_MS = 500/);
   assert.match(fadingVideo, /FADE_OUT_LEAD = 0\.55/);
   assert.match(fadingVideo, /requestAnimationFrame/);
@@ -63,7 +64,7 @@ test("uses the requested rAF video crossfade, blur text, glass, and reduced-moti
   assert.match(css, /backdrop-filter:\s*blur\(50px\)/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /@media \(max-width:\s*780px\)/);
-  assert.match(layout, /听见八桂｜广西非遗文化声景/);
+  assert.match(layout, /听见锦纹里的风雨桥｜广西非遗文化声景/);
 });
 
 const topicCases = [
@@ -81,12 +82,33 @@ test("renders six image-rich, sourced independent topic pages", async () => {
     assert.equal(response.status, 200, pathname);
     const html = await response.text();
     assert.match(html, new RegExp(`<h1[^>]*>${title}<\\/h1>`), pathname);
+    assert.match(html, new RegExp(`<title>${title}｜听见锦纹里的风雨桥<\\/title>`), pathname);
     assert.match(html, new RegExp(heroName.replaceAll(".", "\\.")), pathname);
-    assert.ok((html.match(/<img\b/g) ?? []).length >= 4, `${pathname} should render at least four images`);
+    const imageSources = [...html.matchAll(/<img[^>]+\bsrc="([^"]+)"/g)].map((match) => match[1]);
+    assert.ok(imageSources.length >= 4, `${pathname} should render at least four images`);
+    assert.equal(new Set(imageSources).size, imageSources.length, `${pathname} should not repeat an image`);
     assert.match(html, /资料与延伸阅读/, pathname);
     assert.match(html, /继续沿线探索/, pathname);
     assert.match(html, /Wikimedia Commons|站内原创视觉/, pathname);
   }
+});
+
+test("uses a unique-image autoplay story carousel and a denser large-number archive", async () => {
+  const [topicPage, carousel, topicCss] = await Promise.all([
+    readFile(new URL("../app/TopicPage.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/TopicStoryCarousel.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/topic.module.css", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(topicPage, /<TopicStoryCarousel/);
+  assert.doesNotMatch(topicPage, /heroCredit/);
+  assert.match(carousel, /window\.setInterval/);
+  assert.match(carousel, /IntersectionObserver/);
+  assert.match(carousel, /useReducedMotion/);
+  assert.match(carousel, /findIndex\(\(item\) => item\.media\.src === slide\.media\.src\)/);
+  assert.match(topicCss, /\.storyCarousel/);
+  assert.match(topicCss, /\.moduleNumber[\s\S]*font-size:\s*clamp\(72px, 8vw, 112px\)/);
+  assert.match(topicCss, /prefers-reduced-motion:\s*reduce/);
 });
 
 test("keeps all production media local and present", async () => {
