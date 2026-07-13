@@ -1018,6 +1018,29 @@
   grid-row: auto;
 }
 
+/* The field page is a five-day sequence, not the asymmetric three-card archive. */
+.moduleListItinerary {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+}
+
+.moduleListItinerary article,
+.moduleListItinerary article:first-child,
+.moduleListItinerary article:nth-child(4) {
+  min-height: 340px;
+  grid-column: auto;
+  grid-row: auto;
+  padding: clamp(22px, 2vw, 30px);
+}
+
+.moduleListItinerary article:nth-child(2n) {
+  background: rgb(11 48 55 / 94%);
+}
+
+.moduleListItinerary article:nth-child(2n + 1) {
+  background: rgb(7 39 46 / 94%);
+}
+
 .moduleNumber {
   position: relative;
   z-index: 1;
@@ -1030,6 +1053,11 @@
 
 .moduleList article:first-child .moduleNumber {
   font-size: clamp(100px, 11vw, 154px);
+}
+
+.moduleListItinerary .moduleNumber,
+.moduleListItinerary article:first-child .moduleNumber {
+  font-size: clamp(62px, 5vw, 78px);
 }
 
 .moduleCopy {
@@ -1058,6 +1086,21 @@
 
 .moduleList article:first-child .moduleCopy h3 {
   font-size: clamp(40px, 4.3vw, 58px);
+}
+
+.moduleListItinerary .moduleCopy h3,
+.moduleListItinerary article:first-child .moduleCopy h3 {
+  font-size: clamp(25px, 2.25vw, 31px);
+}
+
+.moduleListItinerary .moduleCopy > p:last-child {
+  font-size: 14px;
+  line-height: 1.72;
+}
+
+.moduleListItinerary .moduleStatus {
+  right: clamp(22px, 2vw, 30px);
+  font-size: 12px;
 }
 
 .moduleCopy > p:last-child {
@@ -1281,6 +1324,22 @@
   .archiveIntro > div:last-child {
     grid-template-columns: 1fr;
   }
+
+  .moduleListItinerary {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: auto;
+  }
+
+  .moduleListItinerary article,
+  .moduleListItinerary article:first-child,
+  .moduleListItinerary article:nth-child(4) {
+    min-height: 300px;
+    grid-column: span 2;
+  }
+
+  .moduleListItinerary article:nth-child(n + 4) {
+    grid-column: span 3;
+  }
 }
 
 @media (max-width: 860px) {
@@ -1371,6 +1430,21 @@
 
   .sources {
     gap: 44px;
+  }
+
+  .moduleListItinerary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .moduleListItinerary article,
+  .moduleListItinerary article:first-child,
+  .moduleListItinerary article:nth-child(4) {
+    min-height: 280px;
+    grid-column: auto;
+  }
+
+  .moduleListItinerary article:last-child {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1551,7 +1625,8 @@
 
   .moduleList article,
   .moduleList article:nth-child(n),
-  .moduleListFour article:nth-child(n) {
+  .moduleListFour article:nth-child(n),
+  .moduleListItinerary article:nth-child(n) {
     grid-column: 1;
     grid-row: auto;
     min-height: 240px;
@@ -1569,6 +1644,16 @@
   .moduleList article:first-child .moduleCopy h3,
   .moduleCopy h3 {
     font-size: 34px;
+  }
+
+  .moduleListItinerary .moduleNumber,
+  .moduleListItinerary article:first-child .moduleNumber {
+    font-size: 64px;
+  }
+
+  .moduleListItinerary .moduleCopy h3,
+  .moduleListItinerary article:first-child .moduleCopy h3 {
+    font-size: 30px;
   }
 
   .relatedLinks > a {

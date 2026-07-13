@@ -153,6 +153,8 @@ test("uses a unique-image autoplay story carousel and a dedicated full-screen vi
   assert.match(topicPage, /<GlassNav/);
   assert.match(topicPage, /<FieldRoute variant="full"/);
   assert.match(topicPage, /<BackToTop/);
+  assert.match(topicPage, /styles\.moduleListItinerary/);
+  assert.match(topicPage, /第 \$\{index \+ 1\} 天 · 实践行程/);
   assert.doesNotMatch(topicPage, /heroCredit/);
   assert.match(carousel, /window\.setInterval/);
   assert.match(carousel, /setAutoplayPaused/);
@@ -196,6 +198,7 @@ test("uses a unique-image autoplay story carousel and a dedicated full-screen vi
   assert.match(topicCss, /\.storySlide[\s\S]*min-height:\s*max\(100svh/);
   assert.match(topicCss, /\.storyMediaPanel[\s\S]*position:\s*absolute[\s\S]*inset:\s*0/);
   assert.match(topicCss, /\.moduleNumber[\s\S]*font-size:\s*clamp\(72px, 8vw, 112px\)/);
+  assert.match(topicCss, /\.moduleListItinerary[\s\S]{0,100}grid-template-columns:\s*repeat\(5/);
   assert.match(topicCss, /prefers-reduced-motion:\s*reduce/);
 });
 
@@ -242,6 +245,8 @@ test("renders the five-part accessible drum-tower explorer with a following deta
   assert.match(component, /aria-controls="architecture-part-detail"/);
   assert.equal((component.match(/id: "(?:crown|upper-eaves|lower-eaves|frame|hall)"/g) ?? []).length, 5);
   assert.match(css, /top:\s*var\(--detail-y\)/);
+  assert.match(css, /\.detail h3[\s\S]{0,240}font-synthesis:\s*none/);
+  assert.match(css, /\.detail h3[\s\S]{0,260}font-weight:\s*400/);
   assert.match(css, /@media \(max-width:\s*860px\)/);
   assert.match(css, /@media \(prefers-reduced-motion:\s*reduce\)/);
 });

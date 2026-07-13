@@ -223,7 +223,8 @@
   color: var(--architecture-ink);
   font-family: var(--serif, "Songti SC", serif);
   font-size: clamp(28px, 3vw, 38px);
-  font-weight: 600;
+  font-synthesis: none;
+  font-weight: 400;
   line-height: 1.08;
   text-wrap: balance;
 }

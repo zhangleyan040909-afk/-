@@ -60,6 +60,7 @@ function SectionHeading({
 }
 
 export function TopicPage({ topic }: { topic: Topic }) {
+  const isFieldItinerary = topic.slug === "field";
   const pageStyle = { "--hero-focus": topic.hero.focalPoint ?? "center" } as CSSProperties;
   const chapterMedia = topic.gallery.slice(0, topic.chapters.length);
   const storySlides = topic.chapters
@@ -205,23 +206,36 @@ export function TopicPage({ topic }: { topic: Topic }) {
         <header className={styles.archiveIntro}>
           <div className={styles.archiveStamp} aria-hidden="true">
             <span>{topic.mark}</span>
-            <p>资料索引</p>
+            <p>{isFieldItinerary ? "五日行程" : "资料索引"}</p>
           </div>
           <div>
-            <h2 id="modules-title">文献里的这一章</h2>
-            <p>从官方名录、地方记录与现场影像中，辨认技艺的来路、用途以及它与当代生活的联系。</p>
+            <h2 id="modules-title">{isFieldItinerary ? "五天，从崇左走到三江" : "文献里的这一章"}</h2>
+            <p>
+              {isFieldItinerary
+                ? "从壮锦访谈、边关山水与转场整理，到程阳木构和侗族大歌，每一天都有清楚的地点、主题与现场任务。"
+                : "从官方名录、地方记录与现场影像中，辨认技艺的来路、用途以及它与当代生活的联系。"}
+            </p>
           </div>
         </header>
-        <div className={`${styles.moduleList} ${topic.cards.length === 4 ? styles.moduleListFour : ""}`}>
+        <div
+          className={`${styles.moduleList} ${topic.cards.length === 4 ? styles.moduleListFour : ""} ${isFieldItinerary ? styles.moduleListItinerary : ""}`}
+        >
           {topic.cards.map((card, index) => (
             <article key={card.title}>
               <span className={styles.moduleNumber}>{String(index + 1).padStart(2, "0")}</span>
               <div className={styles.moduleCopy}>
-                <p className={styles.moduleLabel}>专题线索 · {topic.title}</p>
+                <p className={styles.moduleLabel}>
+                  {isFieldItinerary ? `第 ${index + 1} 天 · 实践行程` : `专题线索 · ${topic.title}`}
+                </p>
                 <h3>{card.title}</h3>
                 <p>{card.text}</p>
               </div>
-              <p className={styles.moduleStatus}><span aria-hidden="true" />沿来源阅读</p>
+              <p className={styles.moduleStatus}>
+                <span aria-hidden="true" />
+                {isFieldItinerary
+                  ? `行程 ${String(index + 1).padStart(2, "0")} / ${String(topic.cards.length).padStart(2, "0")}`
+                  : "沿来源阅读"}
+              </p>
             </article>
           ))}
         </div>
