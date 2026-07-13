@@ -1,14 +1,22 @@
 "use client";
 
-import { CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, Pause, Play } from "@phosphor-icons/react";
 import { useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { AnimatedImageHero, type AnimatedHeroProfile } from "./AnimatedImageHero";
 import { FullscreenVillageHero } from "./FullscreenVillageHero";
 import type { MediaAsset, Topic } from "./site-data";
+import { GlassChapterLabel, GlassIconButton, type GlassShape } from "./ui/glass";
 import styles from "./topic.module.css";
 
 const AUTOPLAY_MS = 5200;
+
+const PROFILE_SHAPES: Record<AnimatedHeroProfile, GlassShape> = {
+  weave: "shuttle",
+  song: "wave",
+  build: "joinery",
+  field: "pin",
+};
 
 export type TopicStorySlide = {
   chapter: Topic["chapters"][number];
@@ -30,6 +38,7 @@ export function TopicStoryCarousel({
   const pointerStartRef = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [interactionPaused, setInteractionPaused] = useState(false);
+  const [autoplayPaused, setAutoplayPaused] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const [inView, setInView] = useState(true);
   const reduceMotion = useReducedMotion();
@@ -43,7 +52,7 @@ export function TopicStoryCarousel({
   const hasVillagePanorama = uniqueSlides.some(
     (slide) => slide.media.src === "/heritage/song/dong-grand-song-liping-panorama-hero.webp",
   );
-  const isPaused = Boolean(reduceMotion) || interactionPaused || !pageVisible || !inView || slideCount < 2;
+  const isPaused = Boolean(reduceMotion) || autoplayPaused || interactionPaused || !pageVisible || !inView || slideCount < 2;
 
   const showSlide = useCallback(
     (index: number) => {
@@ -131,7 +140,7 @@ export function TopicStoryCarousel({
             const chapterPanel = (
               <>
                 <div className={styles.storyChapterMark} data-village-panel-part="0">
-                  <span aria-hidden="true">{mark}</span>
+                  <GlassChapterLabel shape={PROFILE_SHAPES[profile]} aria-hidden="true">{mark}</GlassChapterLabel>
                   <p>{slide.chapter.eyebrow}</p>
                 </div>
                 <div className={styles.storyChapterCopy}>
@@ -186,12 +195,40 @@ export function TopicStoryCarousel({
 
       <div className={styles.storyControls}>
         <div className={styles.storyButtons}>
-          <button type="button" onClick={() => showSlide(activeIndex - 1)} aria-label="上一条文化线索">
+          <GlassIconButton
+            className={styles.storyGlassControl}
+            label="上一条文化线索"
+            shape={PROFILE_SHAPES[profile]}
+            onClick={() => showSlide(activeIndex - 1)}
+          >
             <CaretLeft weight="bold" aria-hidden="true" />
-          </button>
-          <button type="button" onClick={() => showSlide(activeIndex + 1)} aria-label="下一条文化线索">
+          </GlassIconButton>
+          <GlassIconButton
+            className={styles.storyGlassControl}
+            label={reduceMotion ? "已根据系统动态偏好关闭自动播放" : autoplayPaused ? "继续自动播放" : "暂停自动播放"}
+            aria-pressed={autoplayPaused}
+            aria-disabled={Boolean(reduceMotion) || slideCount < 2}
+            title={reduceMotion ? "已根据系统动态偏好关闭自动播放" : autoplayPaused ? "继续自动播放" : "暂停自动播放"}
+            shape={PROFILE_SHAPES[profile]}
+            onClick={() => {
+              if (reduceMotion || slideCount < 2) return;
+              setAutoplayPaused((current) => !current);
+            }}
+          >
+            {autoplayPaused || reduceMotion ? (
+              <Play weight="fill" aria-hidden="true" />
+            ) : (
+              <Pause weight="fill" aria-hidden="true" />
+            )}
+          </GlassIconButton>
+          <GlassIconButton
+            className={styles.storyGlassControl}
+            label="下一条文化线索"
+            shape={PROFILE_SHAPES[profile]}
+            onClick={() => showSlide(activeIndex + 1)}
+          >
             <CaretRight weight="bold" aria-hidden="true" />
-          </button>
+          </GlassIconButton>
         </div>
 
         <div className={styles.storyDots} aria-label="选择文化线索">
@@ -205,7 +242,7 @@ export function TopicStoryCarousel({
               onClick={() => showSlide(index)}
             >
               <span aria-hidden="true">
-                {index === activeIndex ? <i key={`${activeIndex}-${interactionPaused}-${pageVisible}-${inView}`} /> : null}
+                {index === activeIndex ? <i key={activeIndex} /> : null}
               </span>
             </button>
           ))}

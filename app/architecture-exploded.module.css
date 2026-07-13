@@ -114,14 +114,21 @@
   height: 48px;
   translate: -50% -50%;
   place-items: center;
-  border: 1px solid rgb(255 255 255 / 58%);
-  border-radius: 50%;
+  border: 1px solid rgb(255 250 240 / 48%);
+  border-radius: 52% 48% 54% 46% / 55% 48% 52% 45%;
   color: #fff;
-  background: #0b3037;
-  font-size: 11px;
+  background:
+    radial-gradient(circle at 22% 10%, rgb(255 250 240 / 32%), transparent 45%),
+    linear-gradient(142deg, rgb(31 105 101 / 66%), rgb(5 48 58 / 88%) 58%, rgb(116 81 41 / 58%));
+  -webkit-backdrop-filter: blur(12px) saturate(132%);
+  backdrop-filter: blur(12px) saturate(132%);
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 0 rgb(2 20 25 / 45%);
+  box-shadow:
+    0 8px 22px rgb(2 20 25 / 22%),
+    inset 1px 1px 0 rgb(255 255 255 / 42%),
+    inset -1px -1px 0 rgb(1 25 31 / 26%);
   transition:
     color 180ms ease-out,
     background 180ms ease-out,
@@ -171,17 +178,27 @@
   left: 55%;
   width: min(40%, 460px);
   min-height: 168px;
-  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 48%);
+  border-radius: 13px 26px 24px 20px;
   padding: clamp(22px, 3vw, 34px);
   color: var(--architecture-ink);
-  background: var(--architecture-paper);
-  box-shadow: 0 8px 0 var(--architecture-cinnabar);
+  background:
+    radial-gradient(circle at 16% 0%, rgb(255 255 255 / 58%), transparent 44%),
+    linear-gradient(145deg, rgb(247 236 216 / 94%), rgb(218 225 207 / 88%));
+  -webkit-backdrop-filter: blur(14px) saturate(118%);
+  backdrop-filter: blur(14px) saturate(118%);
+  box-shadow:
+    0 16px 42px rgb(2 24 29 / 18%),
+    inset 1px 1px 0 rgb(255 255 255 / 72%),
+    inset -1px -1px 0 rgb(7 54 61 / 16%),
+    0 6px 0 var(--architecture-cinnabar);
   animation: detail-arrive 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .detail > span {
   color: var(--architecture-cinnabar);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -340,7 +357,7 @@
   }
 
   .detail p {
-    font-size: 14px;
+    font-size: 15px;
   }
 }
 
@@ -351,5 +368,31 @@
     animation: none !important;
     transition: none !important;
     transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .hotspots button {
+    background: #0b3037;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .detail {
+    background: #f3e7d1;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .hotspots button,
+  .detail {
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

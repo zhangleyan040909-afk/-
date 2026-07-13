@@ -1,0 +1,51 @@
+.aura {
+  position: fixed;
+  z-index: 65;
+  top: var(--cursor-y);
+  left: var(--cursor-x);
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(189 138 59 / 72%);
+  border-radius: 50%;
+  opacity: var(--cursor-opacity, 0);
+  background: radial-gradient(circle, rgb(255 247 226 / 11%), transparent 64%);
+  box-shadow: 0 0 0 7px rgb(11 62 71 / 7%), inset 0 0 14px rgb(255 255 255 / 16%);
+  transform: translate3d(-50%, -50%, 0);
+  transition: opacity 180ms ease;
+  pointer-events: none;
+  will-change: top, left;
+}
+
+.rippleLayer {
+  position: fixed;
+  z-index: 64;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ripple {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgb(189 138 59 / 44%);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) scale(.55);
+  animation: water-ring 840ms cubic-bezier(.2, .64, .3, 1) var(--ripple-delay) both;
+}
+
+@keyframes water-ring {
+  0% { opacity: .42; transform: translate3d(-50%, -50%, 0) scale(.55); }
+  100% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(4.4); }
+}
+
+@media (max-width: 780px), (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .aura,
+  .rippleLayer { display: none; }
+}
+
+@media (forced-colors: active) {
+  .aura,
+  .rippleLayer { display: none; }
+}

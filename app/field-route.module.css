@@ -1,0 +1,590 @@
+.routeSection {
+  --route-ink: var(--ink, #073943);
+  --route-ink-deep: var(--ink-dark, #052c34);
+  --route-paper: var(--paper-bright, #fff9ed);
+  --route-gold: var(--gold, #bc8a3d);
+  --route-cinnabar: var(--cinnabar, #9d4737);
+  --route-line: color-mix(in srgb, var(--route-gold) 68%, var(--route-ink) 32%);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  color: var(--route-ink);
+}
+
+.routeHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 42ch);
+  gap: 8px clamp(28px, 6vw, 88px);
+  align-items: end;
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+.eyebrow {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--route-cinnabar);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+
+.routeHeader h2 {
+  margin: 0;
+  color: inherit;
+  font-family: "ZCOOL XiaoWei", "STZhongsong", "Songti SC", serif;
+  font-size: clamp(36px, 5vw, 66px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: .015em;
+  text-wrap: balance;
+}
+
+.intro {
+  max-width: 38ch;
+  margin: 0 0 .32em;
+  color: color-mix(in srgb, var(--route-ink) 78%, transparent);
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height: 1.8;
+}
+
+.routeViewport {
+  position: relative;
+  min-height: 296px;
+  margin-top: clamp(36px, 5.5vw, 68px);
+  overflow: visible;
+}
+
+.routeTrack {
+  --route-count: 4;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--route-count), minmax(0, 1fr));
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.routeTrack::before,
+.routeTrack::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 24px;
+  left: calc(50% / var(--route-count));
+  right: calc(50% / var(--route-count));
+  height: 1px;
+}
+
+.routeTrack::before {
+  background:
+    linear-gradient(90deg, transparent, var(--route-line) 7%, var(--route-line) 93%, transparent),
+    repeating-linear-gradient(90deg, transparent 0 16px, rgba(7, 57, 67, .2) 16px 17px);
+}
+
+.routeTrack::after {
+  opacity: .34;
+  background: linear-gradient(90deg, transparent, rgba(255, 244, 211, .88), transparent);
+  transform: scaleX(.22);
+  transform-origin: left center;
+  animation: routeGlint 8s ease-in-out infinite alternate;
+}
+
+.routeStop {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  justify-content: center;
+}
+
+.routeProgress {
+  position: absolute;
+  z-index: -1;
+  top: 22px;
+  left: 50%;
+  width: 100%;
+  height: 5px;
+  background: radial-gradient(circle, rgba(188, 138, 61, .45) 0 1px, transparent 1.5px) 0 50% / 12px 5px repeat-x;
+  opacity: .72;
+  pointer-events: none;
+}
+
+.routeStop:last-child .routeProgress { display: none; }
+
+.routeNode {
+  --node-shift: 0px;
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: auto 0fr;
+  align-items: center;
+  column-gap: 0;
+  width: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 14px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border-light, rgba(255, 255, 255, .42));
+  border-radius: 52% 48% 49% 51% / 45% 55% 47% 53%;
+  color: #fff9e9;
+  background:
+    radial-gradient(circle at 26% 14%, rgba(255, 248, 221, .36), transparent 42%),
+    linear-gradient(142deg, rgba(12, 79, 82, .7), rgba(5, 49, 59, .88) 58%, rgba(105, 77, 42, .68));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturation, 135%)) contrast(105%);
+  backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturation, 135%)) contrast(105%);
+  box-shadow:
+    0 10px 28px rgba(5, 44, 52, .16),
+    inset 1px 1px 0 rgba(255, 255, 255, .48),
+    inset -1px -1px 0 rgba(2, 35, 42, .28);
+  cursor: pointer;
+  transition:
+    width 360ms cubic-bezier(.22, .72, .23, 1),
+    grid-template-columns 360ms cubic-bezier(.22, .72, .23, 1),
+    column-gap 360ms cubic-bezier(.22, .72, .23, 1),
+    border-radius 360ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+  touch-action: manipulation;
+}
+
+.routeNode::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .22), transparent 32%, rgba(5, 35, 42, .18));
+  pointer-events: none;
+}
+
+.routeNode::after {
+  content: "";
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  width: 26%;
+  height: 18%;
+  border-radius: 50%;
+  background: rgba(188, 138, 61, .3);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.routeStop[data-active="true"] .routeNode,
+.routeNode:hover,
+.routeNode:focus-visible {
+  grid-template-columns: auto 1fr;
+  column-gap: 9px;
+  width: min(142px, calc(100% - 12px));
+  border-radius: 23px 32px 28px 24px / 22px 25px 30px 28px;
+  box-shadow:
+    0 14px 34px rgba(5, 44, 52, .2),
+    0 0 0 1px rgba(188, 138, 61, .2),
+    inset 1px 1px 0 rgba(255, 255, 255, .58),
+    inset -1px -1px 0 rgba(2, 35, 42, .3);
+  transform: translateY(-2px);
+}
+
+.routeNode:active { transform: translateY(0) scale(.985); }
+
+.nodeIndex,
+.nodePlace {
+  position: relative;
+  z-index: 1;
+}
+
+.nodeIndex {
+  display: grid;
+  width: 18px;
+  min-width: 18px;
+  place-items: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.nodePlace {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: .06em;
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 180ms ease 80ms;
+}
+
+.routeStop[data-active="true"] .nodePlace,
+.routeNode:hover .nodePlace,
+.routeNode:focus-visible .nodePlace { opacity: 1; }
+
+.nodeRipple {
+  position: absolute;
+  inset: -5px;
+  border: 1px solid rgba(188, 138, 61, .42);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(.86);
+}
+
+.routeStop[data-active="true"] .nodeRipple,
+.routeNode:hover .nodeRipple,
+.routeNode:focus-visible .nodeRipple {
+  animation: nodeRipple 2.8s ease-out infinite;
+}
+
+.routeDetail {
+  position: absolute;
+  z-index: 2;
+  top: 76px;
+  left: 50%;
+  width: min(292px, calc(100vw - 36px));
+  min-height: 150px;
+  padding: 20px 20px 18px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 12px 24px 24px 22px;
+  color: #fffaf0;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(188, 138, 61, .16), transparent 46%),
+    linear-gradient(148deg, rgba(8, 67, 72, .84), rgba(5, 43, 52, .93));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturation, 135%));
+  backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturation, 135%));
+  box-shadow:
+    0 18px 44px rgba(5, 38, 45, .18),
+    inset 1px 1px 0 rgba(255, 255, 255, .28),
+    inset -1px -1px 0 rgba(1, 26, 31, .22);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-7px) scaleX(.78);
+  transform-origin: 50% 0;
+  transition:
+    opacity 240ms ease,
+    transform 380ms cubic-bezier(.22, .72, .23, 1),
+    border-radius 380ms ease;
+}
+
+.routeDetail[data-active="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scaleX(1);
+}
+
+.routeStop:first-child .routeDetail {
+  left: 50%;
+  transform-origin: 25% 0;
+}
+
+.routeStop:last-child .routeDetail {
+  left: 50%;
+  transform-origin: 75% 0;
+}
+
+.detailConnector {
+  position: absolute;
+  top: -28px;
+  left: calc(50% - .5px);
+  width: 1px;
+  height: 28px;
+  background: linear-gradient(var(--route-gold), rgba(188, 138, 61, .16));
+}
+
+.detailConnector::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgba(255, 245, 214, .48);
+  border-radius: 50%;
+  background: rgba(188, 138, 61, .5);
+}
+
+.detailKind {
+  margin: 0;
+  color: #e4b969;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.routeDetail h3 {
+  margin: 7px 0 0;
+  font-family: "ZCOOL XiaoWei", "STZhongsong", "Songti SC", serif;
+  font-size: clamp(23px, 2vw, 29px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.routeDetail > p:last-child {
+  margin: 10px 0 0;
+  color: rgba(255, 250, 240, .78);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.routeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, .32);
+  border-radius: 24px 16px 24px 18px;
+  color: #fff9ed;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(255, 255, 255, .24), transparent 38%),
+    linear-gradient(142deg, rgba(9, 73, 78, .74), rgba(5, 48, 57, .9));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturation, 135%));
+  backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturation, 135%));
+  box-shadow: 0 12px 30px rgba(5, 44, 52, .14), inset 1px 1px 0 rgba(255, 255, 255, .34);
+  font-size: 14px;
+  font-weight: 650;
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.routeLink:hover {
+  border-color: rgba(228, 185, 105, .58);
+  box-shadow: 0 15px 36px rgba(5, 44, 52, .18), inset 1px 1px 0 rgba(255, 255, 255, .42);
+  transform: translateY(-2px);
+}
+
+.routeLink:active { transform: translateY(0) scale(.985); }
+.routeLink svg { width: 17px; height: 17px; }
+
+.liveRegion {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.full .routeViewport { min-height: 340px; }
+.full .routeDetail { width: min(328px, calc(100vw - 36px)); }
+
+@keyframes nodeRipple {
+  0% { opacity: .52; transform: scale(.88); }
+  70%, 100% { opacity: 0; transform: scale(1.42); }
+}
+
+@keyframes routeGlint {
+  from { transform: translateX(-24%) scaleX(.22); }
+  to { transform: translateX(324%) scaleX(.22); }
+}
+
+@media (min-width: 901px) {
+  .routeStop:first-child .routeDetail {
+    left: 10%;
+    transform: translateX(0) translateY(-7px) scaleX(.78);
+  }
+
+  .routeStop:first-child .routeDetail[data-active="true"] {
+    transform: translateX(0) translateY(0) scaleX(1);
+  }
+
+  .routeStop:first-child .detailConnector { left: 20%; }
+
+  .routeStop:last-child .routeDetail {
+    right: 10%;
+    left: auto;
+    transform: translateX(0) translateY(-7px) scaleX(.78);
+  }
+
+  .routeStop:last-child .routeDetail[data-active="true"] {
+    transform: translateX(0) translateY(0) scaleX(1);
+  }
+
+  .routeStop:last-child .detailConnector {
+    right: 20%;
+    left: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .routeHeader { grid-template-columns: 1fr; }
+  .eyebrow { grid-column: 1; }
+  .intro { max-width: 48ch; margin-top: 5px; }
+
+  .routeViewport {
+    min-height: 0;
+    margin-top: 38px;
+    overflow: visible;
+  }
+
+  .routeTrack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 0;
+  }
+
+  .routeTrack::before,
+  .routeTrack::after {
+    top: 24px;
+    bottom: 24px;
+    left: 23px;
+    right: auto;
+    width: 1px;
+    height: auto;
+    transform: none;
+    animation: none;
+  }
+
+  .routeTrack::before {
+    background: linear-gradient(transparent, var(--route-line) 5%, var(--route-line) 95%, transparent);
+  }
+
+  .routeTrack::after {
+    width: 3px;
+    opacity: .18;
+    background: linear-gradient(transparent, rgba(255, 244, 211, .8), transparent);
+  }
+
+  .routeStop {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 14px;
+    justify-content: stretch;
+  }
+
+  .routeProgress { display: none; }
+
+  .routeNode,
+  .routeStop[data-active="true"] .routeNode,
+  .routeNode:hover,
+  .routeNode:focus-visible {
+    align-self: start;
+    grid-template-columns: 1fr;
+    width: 48px;
+    min-width: 48px;
+    padding: 0 14px;
+    border-radius: 52% 48% 49% 51% / 45% 55% 47% 53%;
+    transform: none;
+  }
+
+  .nodePlace { display: none; }
+
+  .routeDetail,
+  .routeStop:first-child .routeDetail,
+  .routeStop:last-child .routeDetail {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-height: 0;
+    max-height: 0;
+    padding: 0 18px;
+    overflow: hidden;
+    border-width: 0;
+    opacity: 0;
+    transform: translateX(-6px) scaleX(.98);
+    transform-origin: left center;
+    transition:
+      max-height 380ms cubic-bezier(.22, .72, .23, 1),
+      padding 380ms cubic-bezier(.22, .72, .23, 1),
+      border-width 100ms ease,
+      opacity 220ms ease,
+      transform 380ms cubic-bezier(.22, .72, .23, 1);
+  }
+
+  .routeDetail[data-active="true"],
+  .routeStop:first-child .routeDetail[data-active="true"],
+  .routeStop:last-child .routeDetail[data-active="true"] {
+    max-height: 280px;
+    padding: 16px 18px 17px;
+    border-width: 1px;
+    opacity: 1;
+    transform: translateX(0) scaleX(1);
+  }
+
+  .detailConnector,
+  .routeStop:first-child .detailConnector,
+  .routeStop:last-child .detailConnector {
+    top: 24px;
+    right: auto;
+    left: -14px;
+    width: 14px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--route-gold), rgba(188, 138, 61, .16));
+  }
+
+  .detailConnector::before { top: -3px; left: 3px; }
+  .routeLink { margin-top: 22px; }
+  .full .routeViewport { min-height: 0; }
+}
+
+@media (max-width: 560px) {
+  .routeHeader h2 { font-size: clamp(34px, 10vw, 48px); }
+  .routeDetail > p:last-child { line-height: 1.65; }
+  .routeLink { width: 100%; justify-content: center; }
+}
+
+@media (hover: none) {
+  .routeNode:hover { box-shadow: 0 10px 28px rgba(5, 44, 52, .16), inset 1px 1px 0 rgba(255, 255, 255, .48); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .routeTrack::after,
+  .nodeRipple { animation: none !important; }
+
+  .routeNode,
+  .nodePlace,
+  .routeDetail,
+  .routeLink {
+    transition-duration: .01ms !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .routeNode,
+  .routeDetail,
+  .routeLink {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #073d46;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .routeNode,
+  .routeDetail,
+  .routeLink { border-color: currentColor; }
+  .routeDetail > p:last-child { color: #fffaf0; }
+}
+
+@media (forced-colors: active) {
+  .routeTrack::before,
+  .routeTrack::after,
+  .routeProgress { background: CanvasText; }
+
+  .routeNode,
+  .routeDetail,
+  .routeLink {
+    color: ButtonText;
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    forced-color-adjust: auto;
+  }
+
+  .routeNode:focus-visible,
+  .routeLink:focus-visible { outline: 3px solid Highlight; }
+  .detailKind { color: LinkText; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .routeNode,
+  .routeDetail,
+  .routeLink { background: rgba(6, 54, 63, .96); }
+}

@@ -178,7 +178,7 @@
 }
 
 .navLinks a > small {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -228,7 +228,7 @@
   max-width: none;
   object-fit: cover;
   object-position: var(--hero-focus, center);
-  transform: scale(1.015);
+  transform: none;
 }
 
 .containHero {
@@ -262,15 +262,9 @@
   letter-spacing: 0.05em;
 }
 
-.heroMarker > span {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / 58%);
-  border-radius: 50%;
-  font-family: var(--song, var(--serif));
-  font-size: 17px;
+.heroMarker > span:last-child {
+  color: rgb(255 250 240 / 88%);
+  font-size: 13px;
 }
 
 .heroCopy h1 {
@@ -301,12 +295,9 @@
   flex-wrap: wrap;
   gap: 0;
   margin: clamp(34px, 5vh, 56px) 0 0;
-  overflow: hidden;
-  border-radius: 16px;
-  background: rgb(255 255 255 / 7%);
-  box-shadow: inset 0 1px 1px rgb(255 255 255 / 18%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgb(255 255 255 / 28%);
+  border-bottom: 1px solid rgb(255 255 255 / 18%);
+  background: linear-gradient(90deg, rgb(2 24 29 / 28%), transparent);
 }
 
 .factRail > div {
@@ -327,7 +318,7 @@
 
 .factRail dt {
   color: rgb(255 255 255 / 78%);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.35;
 }
 
@@ -350,14 +341,7 @@
   font-weight: 600;
 }
 
-.readMore > span {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / 54%);
-  border-radius: 50%;
-}
+.readMore svg { width: 18px; height: 18px; }
 
 .story,
 .modules {
@@ -382,7 +366,7 @@
 .sectionHeading > p {
   margin: 0;
   color: var(--topic-cinnabar);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -592,18 +576,6 @@
   gap: 14px;
 }
 
-.storyChapterMark > span {
-  display: grid;
-  width: 54px;
-  height: 54px;
-  place-items: center;
-  border: 1px solid rgb(199 160 106 / 72%);
-  border-radius: 50%;
-  color: var(--topic-gold);
-  font-family: var(--song, var(--serif));
-  font-size: 23px;
-}
-
 .storyChapterMark > p {
   margin: 0;
   color: rgb(255 255 255 / 76%);
@@ -619,7 +591,7 @@
 .storyCount {
   margin: 0;
   color: var(--topic-gold);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -674,26 +646,7 @@
   gap: 8px;
 }
 
-.storyButtons > button {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--topic-ink-deep);
-  cursor: pointer;
-  transition: transform 150ms cubic-bezier(0.25, 1, 0.5, 1), background 150ms ease-out;
-}
-
-.storyButtons > button:hover,
-.storyButtons > button:focus-visible {
-  border-color: var(--topic-gold);
-  background: var(--topic-cinnabar);
-  box-shadow: 0 4px 0 rgb(6 31 37 / 20%);
-  transform: translateY(-2px);
-}
+.storyGlassControl { width: 48px !important; height: 48px !important; }
 
 .storyButtons svg {
   width: 19px;
@@ -756,7 +709,7 @@
 .storyNow > span {
   color: var(--topic-ink-soft);
   font-family: var(--sans, system-ui, sans-serif);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .storyLive {
@@ -842,7 +795,7 @@
 .sources > div:first-child > p {
   margin: 0 0 18px;
   color: var(--topic-gold);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -864,7 +817,7 @@
   max-width: 34ch;
   margin-top: 28px;
   color: rgb(255 255 255 / 76%);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.75;
 }
 
@@ -895,7 +848,7 @@
   border: 1px solid rgb(199 160 106 / 72%);
   border-radius: 50%;
   color: var(--topic-gold);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .checklist li > p {
@@ -1070,7 +1023,7 @@
 .moduleLabel {
   margin: 0;
   color: rgb(255 255 255 / 62%);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -1107,7 +1060,7 @@
   gap: 8px;
   margin: 0;
   color: rgb(255 255 255 / 68%);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .moduleStatus > span {
@@ -1180,7 +1133,7 @@
 
 .relatedLinks small {
   color: rgb(255 255 255 / 72%);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .relatedLinks b {
@@ -1188,8 +1141,13 @@
   width: 42px;
   height: 42px;
   place-items: center;
-  border: 1px solid rgb(255 255 255 / 38%);
-  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 34%);
+  border-radius: 50% 48% 54% 46%;
+  background: linear-gradient(145deg, rgb(90 145 130 / 32%), rgb(5 43 51 / 64%));
+  -webkit-backdrop-filter: blur(12px) saturate(128%);
+  backdrop-filter: blur(12px) saturate(128%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), inset 0 -1px 0 rgb(1 26 31 / 26%);
   font-size: 16px;
   font-weight: 400;
 }
@@ -1256,6 +1214,18 @@
   color: var(--topic-cinnabar);
   font-size: 13px;
   font-weight: 700;
+}
+
+.fieldRoute {
+  --ink: var(--topic-ink-deep);
+  --ink-dark: var(--topic-ink-deep);
+  --paper-bright: var(--topic-paper-light);
+  --gold: var(--topic-gold-deep);
+  --cinnabar: var(--topic-cinnabar);
+  padding: clamp(88px, 10vw, 150px) var(--page-gutter) clamp(100px, 12vw, 170px);
+  background:
+    linear-gradient(180deg, var(--topic-paper-light), var(--topic-paper)),
+    var(--asset-topic-atlas) center / cover no-repeat;
 }
 
 @media (max-width: 1120px) {
@@ -1388,6 +1358,7 @@
 @media (max-width: 600px) {
   .page {
     --page-gutter: 18px;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
 
   .nav {
@@ -1423,7 +1394,7 @@
 
   .heroMarker {
     max-width: 88vw;
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .heroCopy h1 {
@@ -1431,7 +1402,7 @@
   }
 
   .heroLead {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.75;
   }
 
@@ -1450,7 +1421,7 @@
   }
 
   .factRail dt {
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .sectionHeading {
@@ -1605,24 +1576,17 @@
     font-size: 25px;
   }
 
-  .relatedLinks small {
-    font-size: 10px;
-  }
+  .relatedLinks small { font-size: 13px; }
 
   .sourceLinks > a {
-    font-size: 12px;
+    font-size: 13px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page *,
-  .page *::before,
-  .page *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  .storyTrack { transition: opacity 180ms ease; }
+  .storyDots .storyDotActive i,
+  .moduleStatus > span { animation: none !important; }
 
   .skipLink:not(:focus) {
     translate: 0 -180%;
@@ -1630,17 +1594,38 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .nav,
-  .factRail {
-    background: #092c33;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
+  .factRail { background: rgb(5 34 41 / 94%); }
+  .relatedLinks b { background: #092c33; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .nav,
-  .factRail {
-    background: rgb(5 34 41 / 94%);
-  }
+  .relatedLinks b { background: #092c33; }
+}
+
+@media (prefers-contrast: more) {
+  .heroLead,
+  .factRail dt,
+  .storyChapterCopy > p:last-child,
+  .fieldworkIntro > span,
+  .moduleCopy > p:last-child,
+  .relatedLinks small { color: #fff; }
+}
+
+@media (forced-colors: active) {
+  .page,
+  .hero,
+  .story,
+  .modules,
+  .fieldwork,
+  .related,
+  .sources,
+  .fieldRoute { color: CanvasText; background: Canvas; }
+
+  .heroMedia { opacity: .25; }
+  .factRail,
+  .storyIntro,
+  .archiveIntro,
+  .relatedLinks,
+  .sourceLinks { border-color: CanvasText; }
+  .relatedLinks b { color: ButtonText; border: 1px solid ButtonText; background: ButtonFace; box-shadow: none; }
 }

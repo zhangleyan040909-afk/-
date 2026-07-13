@@ -6,8 +6,27 @@ import { ArrowDown, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { portals, type Topic } from "./site-data";
 import { siteAssetPath } from "./site-path";
 import { ArchitectureExploded } from "./ArchitectureExploded";
+import { BackToTop } from "./BackToTop";
+import { FieldRoute } from "./FieldRoute";
+import { GlassNav, type GlassNavItem } from "./GlassNav";
 import { TopicStoryCarousel, type TopicStorySlide } from "./TopicStoryCarousel";
+import { GlassButton, GlassChapterLabel, type GlassShape } from "./ui/glass";
 import styles from "./topic.module.css";
+
+const TOPIC_NAV_ITEMS = [
+  { label: "首页", href: "/" },
+  { label: "壮锦", href: "/weave" },
+  { label: "侗歌", href: "/song" },
+  { label: "木构", href: "/build" },
+  { label: "田野", href: "/field" },
+] as const satisfies readonly GlassNavItem[];
+
+const TOPIC_SHAPES: Record<Topic["slug"], GlassShape> = {
+  weave: "shuttle",
+  song: "wave",
+  build: "joinery",
+  field: "pin",
+};
 
 function SectionHeading({
   id,
@@ -58,31 +77,13 @@ export function TopicPage({ topic }: { topic: Topic }) {
     .filter((item): item is Topic => Boolean(item));
 
   return (
-    <main className={`${styles.page} ${topic.tone}`} style={pageStyle}>
-      <a className={styles.skipLink} href="#topic-story">
+    <div className={`${styles.page} ${topic.tone}`} style={pageStyle}>
+      <a className={styles.skipLink} href="#topic-main">
         跳到专题正文
       </a>
+      <GlassNav items={TOPIC_NAV_ITEMS} activeHref={topic.href} ariaLabel="专题导航" />
 
-      <nav className={styles.nav} aria-label="专题导航">
-        <Link className={styles.homeLink} href="/" aria-label="返回听见锦纹里的风雨桥首页">
-          <span aria-hidden="true">锦</span>
-          <strong>听见锦纹里的风雨桥</strong>
-        </Link>
-        <div className={styles.navLinks}>
-          {portals.map((item) => (
-            <Link
-              className={item.slug === topic.slug ? styles.currentNav : ""}
-              href={item.href}
-              key={item.href}
-              aria-label={`前往${item.title}专题`}
-              aria-current={item.slug === topic.slug ? "page" : undefined}
-            >
-              <span>{item.mark}</span>
-              <small>{item.title}</small>
-            </Link>
-          ))}
-        </div>
-      </nav>
+      <main id="topic-main" tabIndex={-1}>
 
       <header className={styles.hero}>
         <figure className={styles.heroMedia}>
@@ -98,10 +99,10 @@ export function TopicPage({ topic }: { topic: Topic }) {
 
         <div className={styles.heroContent}>
           <div className={styles.heroCopy}>
-            <p className={styles.heroMarker}>
-              <span>{topic.mark}</span>
-              {topic.verse}
-            </p>
+            <div className={styles.heroMarker}>
+              <GlassChapterLabel shape={TOPIC_SHAPES[topic.slug]}>{topic.mark}</GlassChapterLabel>
+              <span>{topic.verse}</span>
+            </div>
             <h1>{topic.title}</h1>
             <p className={styles.heroLead}>{topic.lead}</p>
           </div>
@@ -117,9 +118,9 @@ export function TopicPage({ topic }: { topic: Topic }) {
             </dl>
           ) : null}
 
-          <a className={styles.readMore} href="#topic-story">
+          <GlassButton className={styles.readMore} href="#topic-story" variant="subtle" shape={TOPIC_SHAPES[topic.slug]}>
             向下阅读 <span aria-hidden="true"><ArrowDown /></span>
-          </a>
+          </GlassButton>
         </div>
       </header>
 
@@ -143,6 +144,7 @@ export function TopicPage({ topic }: { topic: Topic }) {
       </section>
 
       {topic.slug === "build" ? <ArchitectureExploded /> : null}
+      {topic.slug === "field" ? <FieldRoute variant="full" className={styles.fieldRoute} /> : null}
 
       {atlasMedia.length ? (
         <section className={styles.mediaAtlas} aria-labelledby="atlas-title">
@@ -246,6 +248,8 @@ export function TopicPage({ topic }: { topic: Topic }) {
           返回“听见锦纹里的风雨桥”首页
         </Link>
       </footer>
-    </main>
+      </main>
+      <BackToTop />
+    </div>
   );
 }

@@ -28,21 +28,23 @@ test("server-renders the cinematic heritage landing page", async () => {
   assert.match(html, /侗族大歌/);
   assert.match(html, /侗族建筑/);
   assert.match(html, /与山河共生/);
-  assert.match(html, /打开田野路线/);
+  assert.match(html, /进入完整田野路线/);
   assert.equal((html.match(/<video\b/g) ?? []).length, 2);
   assert.doesNotMatch(html, /<video[^>]*\sloop(?:=|\s|>)/i);
   assert.doesNotMatch(html, /Starter Project|Your site is taking shape|react-loading-skeleton/);
 });
 
-test("uses the requested rAF video crossfade, soundscape, drag navigation, glass, and motion fallbacks", async () => {
-  const [page, landing, fadingVideo, blurText, soundscape, liquidNav, css, layout] = await Promise.all([
+test("uses the rAF media, soundscape, shared Eastern glass system, and drag navigation", async () => {
+  const [page, landing, fadingVideo, blurText, soundscape, glassNav, ambientPointer, glassCss, globals, layout] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/HeritageLanding.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/FadingVideo.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/BlurText.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/SoundscapePlayer.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/LiquidDragNav.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/home.module.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/GlassNav.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/AmbientPointer.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/ui/glass/glass.module.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
   ]);
 
@@ -50,7 +52,9 @@ test("uses the requested rAF video crossfade, soundscape, drag navigation, glass
   assert.match(landing, /^"use client";/);
   assert.match(landing, /framer-motion/);
   assert.match(landing, /<SoundscapePlayer onPlayingChange=\{setSoundscapeActive\}/);
-  assert.match(landing, /--pointer-x/);
+  assert.match(landing, /<AmbientPointer scopeRef=\{rootRef\}/);
+  assert.match(landing, /<GlassNav items=\{NAV_LINKS\}/);
+  assert.match(landing, /<FieldRoute variant="compact"/);
   assert.doesNotMatch(landing, /styles\.logo|navSpacer/);
   assert.match(fadingVideo, /FADE_MS = 500/);
   assert.match(fadingVideo, /FADE_OUT_LEAD = 0\.55/);
@@ -67,15 +71,21 @@ test("uses the requested rAF video crossfade, soundscape, drag navigation, glass
   assert.match(soundscape, /aria-pressed=\{isPlaying\}/);
   assert.match(soundscape, /type="range"/);
   assert.match(soundscape, /Apple Music/);
-  assert.match(liquidNav, /role="slider"/);
-  assert.match(liquidNav, /setPointerCapture/);
-  assert.match(liquidNav, /releasePointerCapture/);
-  assert.match(css, /\.liquidGlass/);
-  assert.match(css, /\.liquidNav/);
-  assert.match(css, /mix-blend-mode:\s*difference/);
-  assert.match(css, /backdrop-filter:\s*blur\(50px\)/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(css, /@media \(max-width:\s*780px\)/);
+  assert.match(glassNav, /role="slider"/);
+  assert.match(glassNav, /aria-orientation="horizontal"/);
+  assert.match(glassNav, /setPointerCapture/);
+  assert.match(glassNav, /releasePointerCapture/);
+  assert.match(glassNav, /requestAnimationFrame/);
+  assert.match(ambientPointer, /requestAnimationFrame/);
+  assert.match(ambientPointer, /--drift-x/);
+  assert.match(glassCss, /scale\(0\.985\)/);
+  assert.match(glassCss, /prefers-reduced-transparency:\s*reduce/);
+  assert.match(glassCss, /forced-colors:\s*active/);
+  assert.match(globals, /--glass-bg-light/);
+  assert.match(globals, /--glass-refraction/);
+  assert.match(globals, /--pointer-x/);
+  assert.doesNotMatch(globals, /blur\(50px\)/);
+  assert.doesNotMatch(globals, /mix-blend-mode:\s*difference/);
   assert.match(layout, /听见锦纹里的风雨桥｜广西非遗文化声景/);
 });
 
@@ -125,8 +135,14 @@ test("uses a unique-image autoplay story carousel and a dedicated full-screen vi
   ]);
 
   assert.match(topicPage, /<TopicStoryCarousel/);
+  assert.match(topicPage, /<GlassNav/);
+  assert.match(topicPage, /<FieldRoute variant="full"/);
+  assert.match(topicPage, /<BackToTop/);
   assert.doesNotMatch(topicPage, /heroCredit/);
   assert.match(carousel, /window\.setInterval/);
+  assert.match(carousel, /setAutoplayPaused/);
+  assert.match(carousel, /暂停自动播放/);
+  assert.match(carousel, /<GlassIconButton/);
   assert.match(carousel, /IntersectionObserver/);
   assert.match(carousel, /useReducedMotion/);
   assert.match(carousel, /findIndex\(\(item\) => item\.media\.src === slide\.media\.src\)/);
@@ -166,6 +182,26 @@ test("uses a unique-image autoplay story carousel and a dedicated full-screen vi
   assert.match(topicCss, /\.storyMediaPanel[\s\S]*position:\s*absolute[\s\S]*inset:\s*0/);
   assert.match(topicCss, /\.moduleNumber[\s\S]*font-size:\s*clamp\(72px, 8vw, 112px\)/);
   assert.match(topicCss, /prefers-reduced-motion:\s*reduce/);
+});
+
+test("renders an accessible horizontal-to-vertical field route with attached glass nodes", async () => {
+  const [fieldRoute, routeCss] = await Promise.all([
+    readFile(new URL("../app/FieldRoute.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/field-route.module.css", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(fieldRoute, /桂林/);
+  assert.match(fieldRoute, /龙脊/);
+  assert.match(fieldRoute, /三江/);
+  assert.match(fieldRoute, /德天/);
+  assert.match(fieldRoute, /aria-expanded=\{isActive\}/);
+  assert.match(fieldRoute, /aria-controls=\{panelId\}/);
+  assert.match(fieldRoute, /aria-live="polite"/);
+  assert.match(fieldRoute, /<Link className=\{styles\.routeLink\} href="\/field">/);
+  assert.match(routeCss, /min-width:\s*48px/);
+  assert.match(routeCss, /@media \(max-width:\s*900px\)/);
+  assert.match(routeCss, /prefers-reduced-transparency:\s*reduce/);
+  assert.match(routeCss, /forced-colors:\s*active/);
 });
 
 test("renders the five-part accessible drum-tower explorer with a following detail rail", async () => {

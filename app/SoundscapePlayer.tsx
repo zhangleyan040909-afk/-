@@ -2,6 +2,7 @@
 
 import { ArrowSquareOut, Pause, Play, SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
+import { GlassButton } from "./ui/glass";
 import styles from "./home.module.css";
 
 const CLIP_SECONDS = 12;
@@ -118,9 +119,10 @@ export function SoundscapePlayer({ onPlayingChange }: SoundscapePlayerProps) {
         }}
       />
 
-      <button
+      <GlassButton
         className={styles.soundButton}
-        type="button"
+        variant="subtle"
+        shape="wave"
         aria-controls="soundscape-details"
         aria-expanded={isRevealed}
         aria-pressed={isPlaying}
@@ -128,12 +130,13 @@ export function SoundscapePlayer({ onPlayingChange }: SoundscapePlayerProps) {
       >
         {isPlaying ? <Pause weight="fill" /> : <Play weight="fill" />}
         {buttonLabel}
-      </button>
+      </GlassButton>
 
       {isRevealed && (
         <section
           id="soundscape-details"
-          className={`${styles.soundscapePanel} ${styles.liquidGlass}`}
+          className={`${styles.soundscapePanel} glass-surface`}
+          data-glass-tone="ink"
           aria-label="侗族大歌试听控制"
         >
           <div className={styles.soundscapeCopy}>
