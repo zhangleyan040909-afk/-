@@ -581,7 +581,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: url("/motif-panels-v2.png") center / cover no-repeat;
+  background: var(--asset-motif-panels) center / cover no-repeat;
   opacity: 0.065;
   pointer-events: none;
 }
@@ -921,7 +921,7 @@
   right: -7vw;
   width: min(680px, 58vw);
   aspect-ratio: 1;
-  background: url("/heritage-divider-v2.png") center / contain no-repeat;
+  background: var(--asset-heritage-divider) center / contain no-repeat;
   opacity: 0.055;
   pointer-events: none;
 }
@@ -1003,7 +1003,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: #08272e url("/heritage-divider-v2.png") center / cover no-repeat;
+  background: #08272e var(--asset-heritage-divider) center / cover no-repeat;
 }
 
 .moduleList article {

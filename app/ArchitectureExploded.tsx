@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- Vinext does not expose a local image optimizer in Sites preview. */
 
 import { useState, type CSSProperties } from "react";
+import { siteAssetPath } from "./site-path";
 import styles from "./architecture-exploded.module.css";
 
 type ArchitecturePart = {
@@ -87,7 +88,7 @@ const PARTS: ArchitecturePart[] = [
   },
 ];
 
-const IMAGE_SRC = "/heritage/build/sanjiang-drum-tower-portrait.webp";
+const IMAGE_SRC = siteAssetPath("/heritage/build/sanjiang-drum-tower-portrait.webp");
 
 export function ArchitectureExploded() {
   const [activeId, setActiveId] = useState(PARTS[0].id);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
+import { siteAssetPath } from "./site-path";
 
 export const FADE_MS = 500;
 export const FADE_OUT_LEAD = 0.55;
@@ -21,6 +22,8 @@ export function FadingVideo({
   preload = "auto",
 }: FadingVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const resolvedSrc = siteAssetPath(src);
+  const resolvedPoster = siteAssetPath(poster);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -104,15 +107,15 @@ export function FadingVideo({
       video.removeEventListener("ended", onEnded);
       video.removeEventListener("error", onError);
     };
-  }, [src]);
+  }, [resolvedSrc]);
 
   return (
     <video
       ref={videoRef}
       className={className}
       style={{ ...style, opacity: 0 }}
-      src={src}
-      poster={poster}
+      src={resolvedSrc}
+      poster={resolvedPoster}
       autoPlay
       muted
       playsInline

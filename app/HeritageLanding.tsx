@@ -20,6 +20,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { BlurText } from "./BlurText";
 import { FadingVideo } from "./FadingVideo";
+import { siteAssetPath } from "./site-path";
 import styles from "./home.module.css";
 
 const NAV_LINKS = [
@@ -140,7 +141,7 @@ export function HeritageLanding() {
             style={{ width: "120%", height: "120%" }}
           />
         </div>
-        <img className={styles.heroStage} src="/hero-stage-v2.png" alt="" aria-hidden="true" />
+        <img className={styles.heroStage} src={siteAssetPath("/hero-stage-v2.png")} alt="" aria-hidden="true" />
 
         <div className={styles.heroOrnament} aria-hidden="true">
           <div className={`${styles.soundHalo} ${soundscapeActive ? styles.isActive : ""}`}>
@@ -149,7 +150,7 @@ export function HeritageLanding() {
             <span />
           </div>
           <figure className={`${styles.heritageCrop} ${styles.liquidGlass}`}>
-            <img src="/heritage-divider-v2.png" alt="以侗族鼓楼、风雨桥、山水与壮锦纹样组成的主视觉" />
+            <img src={siteAssetPath("/heritage-divider-v2.png")} alt="以侗族鼓楼、风雨桥、山水与壮锦纹样组成的主视觉" />
           </figure>
         </div>
 
@@ -225,7 +226,7 @@ export function HeritageLanding() {
             className={styles.capabilityVideo}
           />
         </div>
-        <img className={styles.capabilityTexture} src="/topic-atlas-v3.png" alt="" aria-hidden="true" />
+        <img className={styles.capabilityTexture} src={siteAssetPath("/topic-atlas-v3.png")} alt="" aria-hidden="true" />
 
         <div className={styles.capabilityContent}>
           <motion.header

@@ -16,6 +16,7 @@ import {
   type ImageMotionRecipe,
   type MotionAccent,
 } from "./image-motion-recipes";
+import { siteAssetPath } from "./site-path";
 import styles from "./animated-image-hero.module.css";
 
 /** Retained for carousel/topic semantics only. Image motion is never selected from this value. */
@@ -387,7 +388,8 @@ export function AnimatedImageHero({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const reduceMotion = Boolean(useReducedMotion());
-  const status = useImagePreload(src);
+  const resolvedSrc = siteAssetPath(src);
+  const status = useImagePreload(resolvedSrc);
   const running = useVisibilityPause(rootRef, active);
   const recipe = useMemo(() => getImageMotionRecipe(src, width, height), [height, src, width]);
 
@@ -396,7 +398,7 @@ export function AnimatedImageHero({
     status !== "loading",
     running,
     reduceMotion,
-    src,
+    resolvedSrc,
     recipe.timing?.fadeMs ?? 600,
     recipe.timing?.reducedFadeMs ?? 200,
   );
@@ -430,13 +432,13 @@ export function AnimatedImageHero({
           {recipe.fit === "contain" ? (
             <span
               className={styles.bleedBackdrop}
-              style={{ backgroundImage: `url(${src})` }}
+              style={{ backgroundImage: `url(${resolvedSrc})` }}
               aria-hidden="true"
             />
           ) : null}
           <img
             className={styles.baseImage}
-            src={src}
+            src={resolvedSrc}
             alt={alt}
             width={width}
             height={height}
@@ -454,7 +456,7 @@ export function AnimatedImageHero({
                   key={layer.id}
                   aria-hidden="true"
                 >
-                  <img src={src} alt="" width={width} height={height} decoding="async" />
+                  <img src={resolvedSrc} alt="" width={width} height={height} decoding="async" />
                 </span>
               ))}
               {(recipe.accents ?? []).map((accent, index) => (
