@@ -103,9 +103,23 @@ export function HeritageLanding() {
           <div className={styles.heroSignals} data-continuous-motion aria-hidden="true">
             <i /><i /><i /><i />
           </div>
-          <div className={`${styles.soundHalo} ${soundscapeActive ? styles.isActive : ""}`} aria-hidden="true">
-            <span /><span /><span />
-          </div>
+
+          <motion.div
+            className={styles.heroOrnament}
+            {...entrance(0.48, reduceMotion)}
+            aria-hidden="true"
+          >
+            <figure className={styles.heritageCrop}>
+              <img
+                src={siteAssetPath("/heritage-divider-v2.png")}
+                alt=""
+                decoding="async"
+              />
+            </figure>
+            <div className={`${styles.soundHalo} ${soundscapeActive ? styles.isActive : ""}`}>
+              <span /><span /><span />
+            </div>
+          </motion.div>
 
           <div className={styles.heroContent}>
             <motion.div className={styles.badge} {...entrance(0.32, reduceMotion)}>
@@ -152,10 +166,10 @@ export function HeritageLanding() {
           <motion.div className={styles.references} {...entrance(1.26, reduceMotion)}>
             <span>公开资料线索</span>
             <div aria-label="资料来源机构">
-              <span>中国非遗数字博物馆</span><i aria-hidden="true" />
-              <span>UNESCO</span><i aria-hidden="true" />
-              <span>文化和旅游部</span><i aria-hidden="true" />
-              <span>国家民委</span>
+              <a href="https://www.ihchina.cn/" target="_blank" rel="noreferrer">中国非遗数字博物馆</a><i aria-hidden="true" />
+              <a href="https://www.unesco.org/zh/intangible-cultural-heritage" target="_blank" rel="noreferrer">UNESCO</a><i aria-hidden="true" />
+              <a href="https://www.mct.gov.cn/" target="_blank" rel="noreferrer">文化和旅游部</a><i aria-hidden="true" />
+              <a href="https://www.neac.gov.cn/" target="_blank" rel="noreferrer">国家民委</a>
             </div>
           </motion.div>
         </section>
@@ -186,9 +200,23 @@ export function HeritageLanding() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: reduceMotion ? 0.2 : 0.7, ease: "easeOut" }}
             >
-              <p>{"// 传承正在发生"}</p>
+              <p>山河有声，技艺相传</p>
               <h2 id="capabilities-title">手艺<br />与山河共生</h2>
-              <span>内容保持清晰稳定；交互像从锦纹、声波和榫卯中自然长出。</span>
+              <div className={styles.capabilityQuote}>
+                <blockquote cite="https://www.ihchina.cn/project_details/22612.html">
+                  “形成山、水、林、田、寨完整的生态景观。”
+                </blockquote>
+                <p>这些遗产通过代际传承，不断适应时代变化。</p>
+                <cite>
+                  <a href="https://www.ihchina.cn/project_details/22612.html" target="_blank" rel="noreferrer">
+                    中国非遗网 ·《建筑与构造》
+                  </a>
+                  <span aria-hidden="true">·</span>
+                  <a href="https://www.unesco.org/zh/intangible-cultural-heritage" target="_blank" rel="noreferrer">
+                    UNESCO · 非物质文化遗产
+                  </a>
+                </cite>
+              </div>
             </motion.header>
 
             <div className={styles.themeGrid}>

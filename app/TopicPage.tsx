@@ -28,6 +28,13 @@ const TOPIC_SHAPES: Record<Topic["slug"], GlassShape> = {
   field: "pin",
 };
 
+const TOPIC_STORY_INTROS: Record<Topic["slug"], string> = {
+  weave: "斑斓经纬之间，既有花草、凤鸟与几何秩序，也保存着壮族人的生活经验和文化记忆。",
+  song: "侗族大歌以无伴奏、无指挥的多声部歌唱，传递历史、知识以及人与自然相处的智慧。",
+  build: "鼓楼与风雨桥把木构技艺嵌入村寨生活，桥廊、厅堂与寨心空间共同容纳往来、议事和歌唱。",
+  field: "从喀斯特峰林、龙脊梯田到三江侗寨，山水条件持续塑造农业、建筑、交通与地方叙事。",
+};
+
 function SectionHeading({
   id,
   marker,
@@ -134,9 +141,19 @@ export function TopicPage({ topic }: { topic: Topic }) {
             <h2 id="story-title">
               从一条线索，<span>走进正在发生的文化</span>
             </h2>
-            <p>
-              图像提供现场，文字保留脉络。三组互不重复的高清线索会自动流转，也可拖动或手动切换，沿工艺、人物与空间继续向里。
-            </p>
+            <div className={styles.storyIntroText}>
+              <p>{TOPIC_STORY_INTROS[topic.slug]}</p>
+              <p className={styles.storySources}>
+                <span>据</span>
+                {topic.sources.slice(0, 2).map((source, index) => (
+                  <span key={source.href}>
+                    {index > 0 ? "、" : ""}
+                    <a href={source.href} target="_blank" rel="noreferrer">{source.label}</a>
+                  </span>
+                ))}
+                <span>资料整理</span>
+              </p>
+            </div>
           </div>
         </header>
 
@@ -148,8 +165,8 @@ export function TopicPage({ topic }: { topic: Topic }) {
 
       {atlasMedia.length ? (
         <section className={styles.mediaAtlas} aria-labelledby="atlas-title">
-          <SectionHeading id="atlas-title" marker="FIELD FRAGMENTS" title="现场切片" inverse>
-            <p>器物、手势、声场与建筑细部共同构成一份持续生长的视觉档案。</p>
+          <SectionHeading id="atlas-title" marker="文献与现场" title="现场切片" inverse>
+            <p>器物、手势、声场与建筑细部，共同照见技艺如何进入日常。</p>
           </SectionHeading>
           <div className={styles.atlasGrid}>
             {atlasMedia.map((media, index) => (
@@ -170,9 +187,9 @@ export function TopicPage({ topic }: { topic: Topic }) {
 
       <section className={styles.fieldwork} aria-labelledby="fieldwork-title">
         <div className={styles.fieldworkIntro}>
-          <p>{topic.mark} / FIELDWORK</p>
+          <p>{topic.mark} / 田野札记</p>
           <h2 id="fieldwork-title">把问题带到现场</h2>
-          <span>每一次采集都应留下地点、人物、授权与可回访的线索。</span>
+          <span>人物、地方与技艺相互印证，田野让文字重新回到生活之中。</span>
         </div>
         <ol className={styles.checklist}>
           {topic.fieldwork.map((item, index) => (
@@ -188,11 +205,11 @@ export function TopicPage({ topic }: { topic: Topic }) {
         <header className={styles.archiveIntro}>
           <div className={styles.archiveStamp} aria-hidden="true">
             <span>{topic.mark}</span>
-            <p>数字档案</p>
+            <p>资料索引</p>
           </div>
           <div>
-            <h2 id="modules-title">让素材继续生长</h2>
-            <p>把一次观看延伸为可检索、可聆听、可回到现场的数字入口；每一份素材都保留来路，也为下一次采集留下位置。</p>
+            <h2 id="modules-title">文献里的这一章</h2>
+            <p>从官方名录、地方记录与现场影像中，辨认技艺的来路、用途以及它与当代生活的联系。</p>
           </div>
         </header>
         <div className={`${styles.moduleList} ${topic.cards.length === 4 ? styles.moduleListFour : ""}`}>
@@ -200,11 +217,11 @@ export function TopicPage({ topic }: { topic: Topic }) {
             <article key={card.title}>
               <span className={styles.moduleNumber}>{String(index + 1).padStart(2, "0")}</span>
               <div className={styles.moduleCopy}>
-                <p className={styles.moduleLabel}>可检索单元 · {topic.title}</p>
+                <p className={styles.moduleLabel}>专题线索 · {topic.title}</p>
                 <h3>{card.title}</h3>
                 <p>{card.text}</p>
               </div>
-              <p className={styles.moduleStatus}><span aria-hidden="true" />持续采集中</p>
+              <p className={styles.moduleStatus}><span aria-hidden="true" />沿来源阅读</p>
             </article>
           ))}
         </div>
@@ -233,7 +250,7 @@ export function TopicPage({ topic }: { topic: Topic }) {
 
       <footer className={styles.sources} aria-labelledby="sources-title">
         <div>
-          <p>REFERENCE DESK</p>
+          <p>资料来源</p>
           <h2 id="sources-title">资料与延伸阅读</h2>
         </div>
         <div className={styles.sourceLinks}>

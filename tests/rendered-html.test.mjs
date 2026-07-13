@@ -28,7 +28,10 @@ test("server-renders the cinematic heritage landing page", async () => {
   assert.match(html, /侗族大歌/);
   assert.match(html, /侗族建筑/);
   assert.match(html, /与山河共生/);
+  assert.match(html, /形成山、水、林、田、寨完整的生态景观/);
+  assert.match(html, /UNESCO · 非物质文化遗产/);
   assert.match(html, /进入完整田野路线/);
+  assert.doesNotMatch(html, /内容保持清晰稳定|交互像从/);
   assert.equal((html.match(/<video\b/g) ?? []).length, 2);
   assert.doesNotMatch(html, /<video[^>]*\sloop(?:=|\s|>)/i);
   assert.doesNotMatch(html, /Starter Project|Your site is taking shape|react-loading-skeleton/);
@@ -55,6 +58,8 @@ test("uses the rAF media, soundscape, shared Eastern glass system, and drag navi
   assert.match(landing, /<AmbientPointer scopeRef=\{rootRef\}/);
   assert.match(landing, /<GlassNav items=\{NAV_LINKS\}/);
   assert.match(landing, /<FieldRoute variant="compact"/);
+  assert.match(landing, /styles\.heroOrnament/);
+  assert.match(landing, /heritage-divider-v2\.png/);
   assert.doesNotMatch(landing, /styles\.logo|navSpacer/);
   assert.match(fadingVideo, /FADE_MS = 500/);
   assert.match(fadingVideo, /FADE_OUT_LEAD = 0\.55/);
@@ -78,6 +83,7 @@ test("uses the rAF media, soundscape, shared Eastern glass system, and drag navi
   assert.match(glassNav, /requestAnimationFrame/);
   assert.match(ambientPointer, /requestAnimationFrame/);
   assert.match(ambientPointer, /--drift-x/);
+  assert.match(ambientPointer, /--ornament-drift-x/);
   assert.match(glassCss, /scale\(0\.985\)/);
   assert.match(glassCss, /prefers-reduced-transparency:\s*reduce/);
   assert.match(glassCss, /forced-colors:\s*active/);
@@ -111,6 +117,7 @@ test("renders four image-rich, sourced independent topic pages", async () => {
     assert.equal(new Set(imgSources).size, imgSources.length, `${pathname} should not repeat a semantic image`);
     assert.match(html, /资料与延伸阅读/, pathname);
     assert.match(html, /继续沿线探索/, pathname);
+    assert.doesNotMatch(html, /高清线索|自动流转|拖动或手动切换/, pathname);
     assert.doesNotMatch(html, /Wikimedia Commons|CC BY|已等比缩放|首图与许可/, pathname);
   }
 });
@@ -219,6 +226,8 @@ test("renders the five-part accessible drum-tower explorer with a following deta
   assert.match(html, /梁枋与柱架/);
   assert.match(html, /厅堂与台基/);
   assert.match(html, /sanjiang-drum-tower-portrait\.webp/);
+  assert.match(html, /资料参考：中国非遗网/);
+  assert.doesNotMatch(html, /图像保持清晰|不在照片上伪造/);
   assert.match(component, /aria-controls="architecture-part-detail"/);
   assert.equal((component.match(/id: "(?:crown|upper-eaves|lower-eaves|frame|hall)"/g) ?? []).length, 5);
   assert.match(css, /top:\s*var\(--detail-y\)/);

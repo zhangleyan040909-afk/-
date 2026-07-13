@@ -468,7 +468,7 @@
   color: var(--topic-cinnabar);
 }
 
-.storyIntroCopy > p {
+.storyIntroText > p:first-child {
   max-width: 46ch;
   margin: 0;
   color: #35575b;
@@ -476,6 +476,25 @@
   line-height: 1.85;
   text-wrap: pretty;
 }
+
+.storySources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+  margin: 13px 0 0;
+  color: var(--topic-gold-deep);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.storySources a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--topic-gold-deep) 34%, transparent);
+  text-underline-offset: 4px;
+}
+
+.storySources a:hover { color: var(--topic-cinnabar); }
 
 .storyCarousel {
   width: min(1380px, 100%);
@@ -1440,7 +1459,7 @@
     font-size: clamp(38px, 12vw, 52px);
   }
 
-  .storyIntroCopy > p {
+  .storyIntroText > p:first-child {
     font-size: 14px;
     line-height: 1.8;
   }

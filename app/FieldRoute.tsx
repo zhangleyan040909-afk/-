@@ -102,7 +102,7 @@ export function FieldRoute({ variant = "compact", nodes, className = "" }: Field
       data-field-route={variant}
     >
       <header className={styles.routeHeader}>
-        <p className={styles.eyebrow}>田野路线 · FIELD ROUTE</p>
+        <p className={styles.eyebrow}>山水入寨 · 田野路线</p>
         <h2 id={`${generatedId}-title`}>
           {variant === "full" ? "沿山水进入田野" : "从桂林峰林到边关水声"}
         </h2>

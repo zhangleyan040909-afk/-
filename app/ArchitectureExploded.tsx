@@ -65,7 +65,7 @@ const PARTS: ArchitecturePart[] = [
     index: "04",
     eyebrow: "骨架",
     title: "梁枋与柱架",
-    text: "外露的柱、梁、枋组织上下层级，并把檐架荷载逐级传下。真正的榫卯位于连接处，不在照片上伪造不可见细节。",
+    text: "外露的柱、梁、枋组织上下层级，并把檐架荷载逐级传下。榫卯藏在柱梁交接处，让构件在咬合与承托之间层层传力。",
     x: 64,
     y: 60,
     cardY: 55,
@@ -103,9 +103,12 @@ export function ArchitectureExploded() {
           <p>建筑拆解 · 五处构件</p>
           <h2 id="architecture-exploded-title">点击一处，<br />看鼓楼如何落地</h2>
         </div>
-        <p>
-          以真实鼓楼照片为底图，选中的构件只分离 2–6 像素。图像保持清晰，说明会沿右侧轨道移动到对应高度。
-        </p>
+        <div className={styles.headerNote}>
+          <p>从宝顶、层檐到柱架与厅堂，沿五处构件读懂鼓楼如何收分、承托，并最终落入村寨公共生活。</p>
+          <a href="https://www.ihchina.cn/project_details/14312.html" target="_blank" rel="noreferrer">
+            资料参考：中国非遗网 · 侗族木构建筑营造技艺
+          </a>
+        </div>
       </header>
 
       <div className={styles.canvas}>
