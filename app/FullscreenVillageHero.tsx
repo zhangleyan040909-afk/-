@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from "react";
 import { useImagePreload, useVisibilityPause } from "./AnimatedImageHero";
+import { siteAssetPath } from "./site-path";
 import styles from "./fullscreen-village-hero.module.css";
 
 const CAMERA_MS = 22_000;
@@ -152,7 +153,8 @@ export function FullscreenVillageHero({
   const fadeRef = useRef(0);
   const manualRoadElapsedRef = useRef(-1);
   const reduceMotion = Boolean(useReducedMotion());
-  const status = useImagePreload(src);
+  const resolvedSrc = siteAssetPath(src);
+  const status = useImagePreload(resolvedSrc);
   const running = useVisibilityPause(rootRef, active);
   const inputs = usePointerParallax(rootRef, running && !reduceMotion);
 
@@ -336,7 +338,7 @@ export function FullscreenVillageHero({
           <div className={styles.camera}>
             <svg className={styles.base} viewBox="0 0 1920 416" preserveAspectRatio="xMidYMid slice" role="img" aria-label={alt}>
               <title>{alt}</title>
-              <image href={src} width="1920" height="416" preserveAspectRatio="none" />
+              <image href={resolvedSrc} width="1920" height="416" preserveAspectRatio="none" />
             </svg>
 
             <svg className={`${styles.layer} ${styles.farLayer}`} viewBox="0 0 1920 416" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -344,7 +346,7 @@ export function FullscreenVillageHero({
                 <filter id="village-mask-soft-far"><feGaussianBlur stdDeviation="10" /></filter>
                 <mask id="village-mask-far"><path d={FAR_MASK} fill="white" filter="url(#village-mask-soft-far)" /></mask>
               </defs>
-              <image href={src} width="1920" height="416" preserveAspectRatio="none" mask="url(#village-mask-far)" />
+              <image href={resolvedSrc} width="1920" height="416" preserveAspectRatio="none" mask="url(#village-mask-far)" />
             </svg>
 
             <svg className={`${styles.layer} ${styles.midLayer}`} viewBox="0 0 1920 416" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -352,7 +354,7 @@ export function FullscreenVillageHero({
                 <filter id="village-mask-soft-mid"><feGaussianBlur stdDeviation="9" /></filter>
                 <mask id="village-mask-mid"><path d={MID_MASK} fill="white" filter="url(#village-mask-soft-mid)" /></mask>
               </defs>
-              <image href={src} width="1920" height="416" preserveAspectRatio="none" mask="url(#village-mask-mid)" />
+              <image href={resolvedSrc} width="1920" height="416" preserveAspectRatio="none" mask="url(#village-mask-mid)" />
             </svg>
 
             <svg className={`${styles.layer} ${styles.nearLayer}`} viewBox="0 0 1920 416" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -360,7 +362,7 @@ export function FullscreenVillageHero({
                 <filter id="village-mask-soft-near"><feGaussianBlur stdDeviation="8" /></filter>
                 <mask id="village-mask-near"><path d={NEAR_MASK} fill="white" filter="url(#village-mask-soft-near)" /></mask>
               </defs>
-              <image href={src} width="1920" height="416" preserveAspectRatio="none" mask="url(#village-mask-near)" />
+              <image href={resolvedSrc} width="1920" height="416" preserveAspectRatio="none" mask="url(#village-mask-near)" />
             </svg>
 
             <svg className={styles.atmosphere} viewBox="0 0 1920 416" preserveAspectRatio="xMidYMid slice" aria-hidden="true">

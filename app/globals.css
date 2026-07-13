@@ -36,7 +36,7 @@ body {
   color: var(--ink);
   background:
     linear-gradient(180deg, rgb(2 45 58 / 94%), rgb(5 58 69 / 88%)),
-    url("/topic-atlas-v3.png") center / cover fixed;
+    var(--asset-topic-atlas) center / cover fixed;
   font-family: var(--serif);
 }
 
@@ -197,7 +197,7 @@ svg {
   aspect-ratio: 1.65;
   background:
     linear-gradient(90deg, transparent, rgb(3 32 40 / 18%)),
-    url("/topic-atlas-v3.png") right center / cover no-repeat;
+    var(--asset-topic-atlas) right center / cover no-repeat;
   opacity: 0.72;
   filter: saturate(1.02);
   mask-image: linear-gradient(90deg, transparent, #000 22%, #000);
@@ -314,7 +314,7 @@ svg {
   border: 0;
   background:
     linear-gradient(90deg, transparent, rgb(255 255 255 / 40%), transparent),
-    url("/heritage-divider-v2.png") center bottom / 150% auto no-repeat;
+    var(--asset-heritage-divider) center bottom / 150% auto no-repeat;
   opacity: 0.2;
   transform: translateY(18px);
   transition:
@@ -699,7 +699,7 @@ svg {
   border-radius: 8px;
   background:
     linear-gradient(180deg, rgb(251 243 223 / 4%), rgb(251 243 223 / 8%)),
-    url("/topic-atlas-v3.png") var(--art-focus) / cover no-repeat;
+    var(--asset-topic-atlas) var(--art-focus) / cover no-repeat;
   box-shadow: var(--shadow);
   clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
 }
@@ -719,7 +719,7 @@ svg {
   height: 120px;
   background:
     linear-gradient(180deg, transparent, rgb(2 45 58 / 70%)),
-    url("/heritage-divider-v2.png") center bottom / cover no-repeat;
+    var(--asset-heritage-divider) center bottom / cover no-repeat;
   opacity: 0.72;
 }
 
@@ -810,7 +810,7 @@ svg {
   inset: 0;
   background:
     linear-gradient(90deg, var(--tint), transparent 38%),
-    url("/heritage-divider-v2.png") right bottom / 360px auto no-repeat;
+    var(--asset-heritage-divider) right bottom / 360px auto no-repeat;
   opacity: 0.52;
   pointer-events: none;
 }

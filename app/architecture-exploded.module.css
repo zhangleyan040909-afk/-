@@ -83,7 +83,7 @@
 
 .segment {
   z-index: 2;
-  background: url("/heritage/build/sanjiang-drum-tower-portrait.webp") center / contain no-repeat;
+  background: var(--asset-drum-tower) center / contain no-repeat;
   clip-path: var(--part-clip);
   pointer-events: none;
   transform: translate3d(0, 0, 0);

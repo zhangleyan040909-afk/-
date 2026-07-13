@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { portals, type Topic } from "./site-data";
+import { siteAssetPath } from "./site-path";
 import { ArchitectureExploded } from "./ArchitectureExploded";
 import { TopicStoryCarousel, type TopicStorySlide } from "./TopicStoryCarousel";
 import styles from "./topic.module.css";
@@ -86,7 +87,7 @@ export function TopicPage({ topic }: { topic: Topic }) {
       <header className={styles.hero}>
         <figure className={styles.heroMedia}>
           <img
-            src={topic.hero.src}
+            src={siteAssetPath(topic.hero.src)}
             alt={topic.hero.alt}
             width={topic.hero.width}
             height={topic.hero.height}
@@ -152,7 +153,7 @@ export function TopicPage({ topic }: { topic: Topic }) {
             {atlasMedia.map((media, index) => (
               <figure className={styles.atlasItem} key={`${media.src}-${index}`}>
                 <img
-                  src={media.src}
+                  src={siteAssetPath(media.src)}
                   alt={media.alt}
                   width={media.width}
                   height={media.height}
