@@ -11,8 +11,6 @@ import {
   List,
   MapTrifold,
   MusicNotes,
-  Pause,
-  Play,
   TreeStructure,
   X,
 } from "@phosphor-icons/react";
@@ -20,6 +18,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { BlurText } from "./BlurText";
 import { FadingVideo } from "./FadingVideo";
+import { LiquidDragNav } from "./LiquidDragNav";
+import { SoundscapePlayer } from "./SoundscapePlayer";
 import { siteAssetPath } from "./site-path";
 import styles from "./home.module.css";
 
@@ -99,13 +99,7 @@ export function HeritageLanding() {
       <span className={styles.pointerAura} aria-hidden="true" />
 
       <nav className={styles.navbar} aria-label="主导航">
-        <div className={`${styles.desktopNav} ${styles.liquidGlass}`}>
-          {NAV_LINKS.map((item) => (
-            <Link href={item.href} key={item.href}>
-              {item.label}
-            </Link>
-          ))}
-        </div>
+        <LiquidDragNav items={NAV_LINKS} />
 
         <button
           className={`${styles.mobileMenuButton} ${styles.liquidGlass}`}
@@ -175,15 +169,7 @@ export function HeritageLanding() {
             <Link className={`${styles.primaryCta} ${styles.liquidGlassStrong}`} href="#capabilities">
               开始探访 <ArrowUpRight weight="bold" />
             </Link>
-            <button
-              className={styles.soundButton}
-              type="button"
-              aria-pressed={soundscapeActive}
-              onClick={() => setSoundscapeActive((current) => !current)}
-            >
-              {soundscapeActive ? <Pause weight="fill" /> : <Play weight="fill" />}
-              {soundscapeActive ? "收拢声景" : "点亮声景"}
-            </button>
+            <SoundscapePlayer onPlayingChange={setSoundscapeActive} />
           </motion.div>
 
           <motion.div className={styles.stats} {...entrance(1.3)}>

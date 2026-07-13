@@ -34,12 +34,14 @@ test("server-renders the cinematic heritage landing page", async () => {
   assert.doesNotMatch(html, /Starter Project|Your site is taking shape|react-loading-skeleton/);
 });
 
-test("uses the requested rAF video crossfade, blur text, glass, and reduced-motion fallbacks", async () => {
-  const [page, landing, fadingVideo, blurText, css, layout] = await Promise.all([
+test("uses the requested rAF video crossfade, soundscape, drag navigation, glass, and motion fallbacks", async () => {
+  const [page, landing, fadingVideo, blurText, soundscape, liquidNav, css, layout] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/HeritageLanding.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/FadingVideo.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/BlurText.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/SoundscapePlayer.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/LiquidDragNav.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/home.module.css", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
   ]);
@@ -47,7 +49,7 @@ test("uses the requested rAF video crossfade, blur text, glass, and reduced-moti
   assert.match(page, /<HeritageLanding \/>/);
   assert.match(landing, /^"use client";/);
   assert.match(landing, /framer-motion/);
-  assert.match(landing, /aria-pressed=\{soundscapeActive\}/);
+  assert.match(landing, /<SoundscapePlayer onPlayingChange=\{setSoundscapeActive\}/);
   assert.match(landing, /--pointer-x/);
   assert.doesNotMatch(landing, /styles\.logo|navSpacer/);
   assert.match(fadingVideo, /FADE_MS = 500/);
@@ -60,7 +62,17 @@ test("uses the requested rAF video crossfade, blur text, glass, and reduced-moti
   assert.doesNotMatch(fadingVideo, /\sloop(?:=|\s|>)/);
   assert.match(blurText, /IntersectionObserver/);
   assert.match(blurText, /blur\(10px\).*blur\(5px\).*blur\(0px\)/s);
+  assert.match(soundscape, /CLIP_SECONDS = 12/);
+  assert.match(soundscape, /<audio/);
+  assert.match(soundscape, /aria-pressed=\{isPlaying\}/);
+  assert.match(soundscape, /type="range"/);
+  assert.match(soundscape, /Apple Music/);
+  assert.match(liquidNav, /role="slider"/);
+  assert.match(liquidNav, /setPointerCapture/);
+  assert.match(liquidNav, /releasePointerCapture/);
   assert.match(css, /\.liquidGlass/);
+  assert.match(css, /\.liquidNav/);
+  assert.match(css, /mix-blend-mode:\s*difference/);
   assert.match(css, /backdrop-filter:\s*blur\(50px\)/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /@media \(max-width:\s*780px\)/);
