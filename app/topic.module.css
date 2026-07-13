@@ -503,6 +503,15 @@
   box-shadow: 0 8px 0 #8c6b49;
 }
 
+.storyCarousel.storyCarouselPanorama {
+  width: 100vw;
+  max-width: none;
+  margin-right: calc(50% - 50vw);
+  margin-left: calc(50% - 50vw);
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .storyViewport {
   overflow: hidden;
   cursor: grab;

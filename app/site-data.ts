@@ -1,4 +1,4 @@
-export type TopicSlug = "weave" | "song" | "build" | "patterns" | "people" | "field";
+export type TopicSlug = "weave" | "song" | "build" | "field";
 
 export type SourceLink = {
   label: string;
@@ -179,6 +179,26 @@ const image = {
     sourceHref: "https://commons.wikimedia.org/wiki/File:Smithsonian_Folklife_Festival_DC_2014_%2814563910183%29.jpg",
     license: "CC BY 2.0 · 已等比缩放",
   },
+  dongChoirCircle: {
+    src: "/heritage/song/dong-grand-song-qiandongnan-circle.webp",
+    alt: "贵州黔东南侗族大歌活动中，演唱者沿水岸围成同心圆歌阵的航拍",
+    width: 860,
+    height: 644,
+    caption: "俯瞰视角把歌班、居民与游客围合成的同心圆放进水岸环境，呈现公共演唱的组织方式。",
+    credit: "People's Daily Online / Wu Guanghui",
+    sourceHref: "https://en.people.cn/n3/2023/0619/c90000-20033468.html",
+    license: "来源保留版权 · 站内等比压缩",
+  },
+  dongChildrenPerformance: {
+    src: "/heritage/song/dong-grand-song-children-competition.webp",
+    alt: "贵州从江侗族大歌比赛中，儿童歌班身着盛装并肩演唱",
+    width: 1267,
+    height: 843,
+    caption: "儿童歌班在公开比赛中共同演唱，让代际接续从抽象概念变成可见的当下。",
+    credit: "People's Daily Online / Wu Dejun",
+    sourceHref: "https://en.people.cn/n3/2025/0324/c90000-20292963.html",
+    license: "来源保留版权 · 站内等比压缩",
+  },
   chengyangBridge: {
     src: "/heritage/build/chengyang-bridge-hero.webp",
     alt: "三江程阳风雨桥跨越河流的木廊与桥亭",
@@ -198,6 +218,26 @@ const image = {
     caption: "侧面全景清楚呈现桥墩、廊道与桥亭的连续关系，以及桥体与河道的位置。",
     credit: "mhblatt2 / Wikimedia Commons",
     sourceHref: "https://commons.wikimedia.org/wiki/File:Chengyang%27s_main_bridge_-_chengyang.jpg",
+    license: "CC BY 2.0 · 已等比缩放",
+  },
+  chengyangVillageOverview: {
+    src: "/heritage/build/chengyang-village-overview.webp",
+    alt: "程阳侗寨沿山谷展开的木楼、风雨桥、鼓楼与田地全景",
+    width: 1440,
+    height: 975,
+    caption: "聚落全景先交代桥、楼、田地与山谷的关系，再进入单体建筑的构造细节。",
+    credit: "Doron / Wikimedia Commons",
+    sourceHref: "https://commons.wikimedia.org/wiki/File:ChengyangOverview.jpg",
+    license: "CC BY-SA 3.0 · 已等比缩放",
+  },
+  chengyangYongjiBridge: {
+    src: "/heritage/build/chengyang-yongji-bridge.webp",
+    alt: "程阳永济风雨桥的桥亭、廊道与河岸侧景",
+    width: 1200,
+    height: 823,
+    caption: "侧景让桥亭与连续廊道的节奏清楚可见，也保留了桥体和河岸之间的空间关系。",
+    credit: "Rutger van der Maar / Wikimedia Commons",
+    sourceHref: "https://commons.wikimedia.org/wiki/File:Chengyang_Yongji_wind-and-rain_bridge.jpg",
     license: "CC BY 2.0 · 已等比缩放",
   },
   drumTower: {
@@ -306,8 +346,8 @@ export const topics: Record<TopicSlug, Topic> = {
   weave: {
     slug: "weave", href: "/weave", mark: "织", title: "经纬藏山", verse: "一梭过岭，万彩归锦", tone: "weave",
     lead: "壮锦以经纬成纹，把花草、太阳、铜鼓、鸟兽与几何秩序织进日常器物。这里从织机、材料、纹样与用途进入一门仍在生长的手艺。",
-    hero: image.loomHero,
-    gallery: [image.weavingMachine, image.brocadeWenshan, image.textileShop],
+    hero: image.textileShop,
+    gallery: [image.weavingMachine, image.brocadeWenshan, image.brocadeMuseum],
     facts: [
       { value: "2006", label: "列入第一批国家级非遗" },
       { value: "Ⅷ-20", label: "国家级非遗项目编号" },
@@ -320,28 +360,28 @@ export const topics: Record<TopicSlug, Topic> = {
     ],
     fieldwork: ["固定机位记录一段完整织造流程", "为代表纹样记录名称、寓意、用途与讲述人", "采集线材、染色与色彩搭配样本", "在公开影像前确认织造者与作品授权"],
     cards: [{ title: "纹样索引", text: "把每一枚纹样的出处与讲述补齐。" }, { title: "织造短片", text: "一个动作对应一段清晰影像。" }, { title: "色彩样本", text: "让靛青、铜金、绛红与米白形成系统。" }],
-    sources: [sourceLinks.zhuangIhchina, sourceLinks.zhuangNeac], related: ["patterns", "people", "field"],
+    sources: [sourceLinks.zhuangIhchina, sourceLinks.zhuangNeac], related: ["song", "build", "field"],
   },
   song: {
     slug: "song", href: "/song", mark: "歌", title: "众声成寨", verse: "无弦自合，群声如林", tone: "song",
     lead: "侗族大歌是无乐器伴奏、无指挥的多声部民歌。歌师、歌班与村寨空间共同保存曲目，也保存人与自然、历史与伦理的集体记忆。",
     hero: image.dongPerformance1,
-    gallery: [image.dongPerformance4, image.dongPerformance2, image.dongPanorama],
+    gallery: [image.dongChoirCircle, image.dongChildrenPerformance, image.dongPanorama],
     facts: [{ value: "2009", label: "列入 UNESCO 人类非遗代表作名录" }, { value: "众低独高", label: "传统声部组织原则" }, { value: "无伴奏", label: "声音本身构成多声部层次" }],
     chapters: [
-      { eyebrow: "声部", title: "把听见变成看见", body: "低声部由多人持续托住，高声部在其上游走。众声并非追求整齐划一，而是在共同倾听中保持各自位置，形成流动而稳定的声部结构。" },
-      { eyebrow: "歌者", title: "一个声部如何被身体记住", body: "一位演唱者的呼吸、口型、听觉与站位共同维持自己的声部。舞台近景只能记录一次正在发生的歌唱；歌师身份与传习过程，还需结合讲述、排练和声音档案确认。" },
+      { eyebrow: "声场", title: "歌阵如何相互听见", body: "演唱者与当地居民、游客围成层层同心圆，让歌班的组织方式成为可见的空间。航拍能够说明演唱发生的规模与关系，却不能替代近距离的声部录音；两者并置，才看得到众声如何在场域中彼此回应。" },
+      { eyebrow: "童声", title: "一首歌如何进入下一代", body: "儿童歌班在比赛现场并肩演唱，让代际接续成为可见的当下。舞台只能记录练习后的呈现；曲目如何学会、由谁教唱、声部怎样分配，仍需要沿排练、讲述与声音档案继续追问。" },
       { eyebrow: "空间", title: "歌声发生在怎样的山地场景", body: "鼓楼、村寨、节庆与实景演出场会形成不同的聆听关系。把场地全景与现场录音并置，能区分日常歌唱、公共展演与面向游客的文化呈现。" },
     ],
     fieldwork: ["录制完整合唱并标注歌名、人数与声部分配", "同步记录歌师教学与歌班排练", "采集歌词原文、普通话释义与演唱场合", "记录音频公开范围并尊重社区意见"],
     cards: [{ title: "声部图谱", text: "用波形与层线解释多声部关系。" }, { title: "歌师档案", text: "让每段声音拥有讲述者与来路。" }, { title: "村寨音景", text: "把录音放回鼓楼、桥廊与晒坪。" }],
-    sources: [sourceLinks.unescoDong, sourceLinks.dongNeac, sourceLinks.dongMct], related: ["people", "build", "field"],
+    sources: [sourceLinks.unescoDong, sourceLinks.dongNeac, sourceLinks.dongMct], related: ["weave", "build", "field"],
   },
   build: {
     slug: "build", href: "/build", mark: "构", title: "桥楼入云", verse: "檐承风雨，廊接人家", tone: "build",
     lead: "鼓楼与风雨桥不仅是木构技艺的成果，也是侗族村寨的公共空间。桥、廊、亭、檐与水岸相接，容纳通行、休憩、议事、歌唱与迎送。",
-    hero: image.chengyangBridge,
-    gallery: [image.chengyangBridgeRiver, image.drumTower, image.chengyangVillageHouses],
+    hero: image.chengyangVillageOverview,
+    gallery: [image.chengyangYongjiBridge, image.drumTower, image.chengyangVillageHouses],
     facts: [{ value: "8 寨", label: "程阳八寨由八个侗寨组成" }, { value: "1912", label: "官方资料记载永济桥始建年份" }, { value: "木构", label: "柱梁、榫卯与层檐共同受力" }],
     chapters: [
       { eyebrow: "风雨桥", title: "桥上有廊，廊中有人", body: "程阳永济桥把桥、廊与亭结合。廊顶遮蔽风雨，桥面供人通行，亭部则让停留与交往自然发生，一座桥因此成为日常生活的延伸。" },
@@ -350,42 +390,12 @@ export const topics: Record<TopicSlug, Topic> = {
     ],
     fieldwork: ["从入口、桥廊、亭部、桥面与水岸五处记录空间", "观察鼓楼周边的聚集、议事与演唱", "采访修缮、消防与日常维护方式", "拍摄榫卯、瓦檐、柱梁与桥碑细节"],
     cards: [{ title: "构件拆解", text: "从柱梁与榫卯理解整体结构。" }, { title: "公共生活", text: "记录桥楼中真正发生的事情。" }, { title: "村寨尺度", text: "让建筑重新回到山水与聚落。" }],
-    sources: [sourceLinks.chengyangMct, sourceLinks.dongArchitectureNeac], related: ["song", "field", "patterns"],
-  },
-  patterns: {
-    slug: "patterns", href: "/patterns", mark: "纹", title: "纹样有信", verse: "日月花藤，各有来处", tone: "patterns",
-    lead: "纹样不是脱离语境的装饰。把壮锦的几何单元、侗歌的声部线与木构的檐口轮廓并置，才能看见广西多民族文化中反复出现的秩序与节奏。",
-    hero: { src: "/motif-panels-v2.png", alt: "由壮锦菱形纹、侗族建筑檐口与水波组成的纹样图谱", width: 1250, height: 1250, caption: "本站视觉图谱：锦纹、声纹与构纹的并置实验。", credit: "听见锦纹里的风雨桥视觉资产", license: "站内原创视觉" },
-    gallery: [image.brocadeWenshan, image.dongPerformance4, image.drumTower],
-    facts: [{ value: "锦纹", label: "经纬织成的重复单元" }, { value: "声纹", label: "多声部形成的时间线" }, { value: "构纹", label: "屋檐、桥廊与柱梁的空间线" }],
-    chapters: [
-      { eyebrow: "锦纹", title: "重复不是复制", body: "菱形、回纹、凤鸟与花草在经纬限制中不断变体。观察一个单元如何旋转、对称、连续，比孤立地给图案贴上寓意更接近它的真实结构。" },
-      { eyebrow: "声纹", title: "众声留下时间的线", body: "多声部可以被理解为几条同时发生的时间线：低声部支撑、高声部游走、呼吸与停顿共同决定合唱的形态。" },
-      { eyebrow: "构纹", title: "把木构也纳入图谱", body: "鼓楼层檐、风雨桥廊与榫卯节点可以转译为界面边框、转场和交互反馈，但每一次引用都应保留出处与语境。" },
-    ],
-    fieldwork: ["同一纹样拍摄全貌、局部与织造状态", "记录名称、讲述人、地点与可公开程度", "请当地讲述者校正不确定的图案名称", "将建筑构件与声部线索纳入同一采集表"],
-    cards: [{ title: "锦纹", text: "从经纬结构建立索引。" }, { title: "声纹", text: "让时间与呼吸可视。" }, { title: "构纹", text: "把建筑轮廓转成界面语法。" }],
-    sources: [sourceLinks.zhuangIhchina, sourceLinks.zhuangNeac, sourceLinks.dongNeac], related: ["weave", "song", "build"],
-  },
-  people: {
-    slug: "people", href: "/people", mark: "人", title: "手艺有名", verse: "一人一艺，一村一传", tone: "people",
-    lead: "非遗由具体的人继续完成。织造者、歌师、歌班成员、木匠与返乡青年，都应拥有姓名、声音、工作现场与完整的授权边界。",
-    hero: image.dongPerformance1,
-    gallery: [image.weavingMachine, image.dongPerformance3, image.chengyangVillageHouses],
-    facts: [{ value: "织造者", label: "手势、工具与纹样记忆" }, { value: "歌师", label: "曲目、声部与口传心授" }, { value: "村寨行动者", label: "维护公共空间与日常文化" }],
-    chapters: [
-      { eyebrow: "织造者", title: "一张纹样如何被记住", body: "人物故事不只罗列荣誉，更记录织造者的学艺经历、一次具体织造、最难处理的图案，以及一双手在时间里形成的判断。" },
-      { eyebrow: "歌者", title: "一次歌唱如何留下人物线索", body: "演唱近景可以记录口型、服饰与现场状态，却不能单凭一张照片确认歌师身份。把影像与姓名、讲述、声部录音和授权信息相连，人物线索才真正完整。" },
-      { eyebrow: "共同生活", title: "村寨空间正在被谁使用", body: "相邻木楼、院落、摊位、晾晒与行走共同组成今天的生活现场。修缮、消防、文旅与增收等行动，则需要继续采访村民、木匠与社区组织者。" },
-    ],
-    fieldwork: ["拍摄环境肖像、工作细节与自然声", "采访前确认姓名、照片、录音与公开范围", "用同一套问题追问学习、传授、担忧与希望", "把人物与具体物件、曲目或空间绑定"],
-    cards: [{ title: "织造者", text: "从手势进入个人生命史。" }, { title: "歌师", text: "从一首歌进入代际传承。" }, { title: "村寨行动者", text: "从公共事务看文化如何继续。" }],
-    sources: [sourceLinks.zhuangIhchina, sourceLinks.unescoDong, sourceLinks.dongArchitectureNeac], related: ["weave", "song", "field"],
+    sources: [sourceLinks.chengyangMct, sourceLinks.dongArchitectureNeac], related: ["song", "field", "weave"],
   },
   field: {
     slug: "field", href: "/field", mark: "行", title: "入桂有路", verse: "带问而行，循声入寨", tone: "field",
     lead: "从桂林喀斯特、龙脊梯田到三江侗寨与边关瀑布，山水不是背景，而是农业、建筑、歌声与手艺共同生长的条件。",
-    hero: image.longji,
+    hero: image.liRiver,
     gallery: [image.liRiverRafts, image.longjiFarmer, image.detian],
     facts: [{ value: "4 线", label: "织、歌、构、山水同步采集" }, { value: "5 日", label: "从行前准备到社区回馈" }, { value: "可追溯", label: "每条素材记录地点、讲述人与授权" }],
     chapters: [
@@ -399,4 +409,4 @@ export const topics: Record<TopicSlug, Topic> = {
   },
 };
 
-export const portals = [topics.weave, topics.song, topics.build, topics.patterns, topics.people, topics.field];
+export const portals = [topics.weave, topics.song, topics.build, topics.field];

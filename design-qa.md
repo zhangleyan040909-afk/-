@@ -26,7 +26,7 @@
 - Both background videos use the specified manual `requestAnimationFrame` fade loop; neither video has a `loop` attribute or CSS opacity transition.
 - The desktop hero, second-screen three-card system, route ribbon, mouse-follow aura, artwork drift, mobile menu, CTA links, and “点亮声景” state were checked in the in-app browser.
 - Six independent routes render a unique hero, three additional sourced images, facts, fieldwork checklist, source links, visible image attribution, and related-topic navigation.
-- Images preserve their native aspect ratios. The 1920 × 416 Dong panorama is rendered as an intentional wide strip rather than being stretched or forced into a portrait crop.
+- Images preserve their native aspect ratios. The 1920 × 416 Dong panorama uses a full-viewport `cover` treatment with a dedicated layered camera; no stretching, letterboxing, or blank bands are introduced.
 - Desktop and mobile views have no observed horizontal overflow, runtime overlay, broken image, or inaccessible nav state.
 - Reduced-motion and reduced-transparency fallbacks are present.
 - `npm.cmd run lint` passed.

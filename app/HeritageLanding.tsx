@@ -27,7 +27,6 @@ const NAV_LINKS = [
   { label: "壮锦", href: "/weave" },
   { label: "侗歌", href: "/song" },
   { label: "木构", href: "/build" },
-  { label: "传承人", href: "/people" },
   { label: "田野", href: "/field" },
 ];
 
@@ -105,9 +104,6 @@ export function HeritageLanding() {
               {item.label}
             </Link>
           ))}
-          <Link className={styles.navCta} href="/patterns">
-            进入图谱 <ArrowUpRight weight="bold" />
-          </Link>
         </div>
 
         <button
@@ -132,9 +128,6 @@ export function HeritageLanding() {
               {item.label}<ArrowUpRight />
             </Link>
           ))}
-          <Link className={styles.mobileCta} href="/patterns" onClick={() => setMenuOpen(false)}>
-            进入纹样图谱 <ArrowUpRight weight="bold" />
-          </Link>
         </motion.div>
       )}
 
@@ -203,7 +196,7 @@ export function HeritageLanding() {
             <article className={`${styles.statCard} ${styles.liquidGlass}`}>
               <GlobeHemisphereWest />
               <div>
-                <strong>6 个</strong>
+                <strong>4 个</strong>
                 <p>专题入口持续生长</p>
               </div>
             </article>

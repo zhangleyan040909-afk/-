@@ -383,8 +383,59 @@ export const IMAGE_MOTION_RECIPES = {
     ],
   }),
 
+  "/heritage/song/dong-grand-song-qiandongnan-circle.webp": withDefaults({
+    fit: "cover",
+    objectPosition: "50% 50%",
+    fallbackColor: "#65776a",
+    layers: [
+      {
+        id: "quiet-water-edge",
+        mask: { image: "linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.48) 22%, transparent 38%)" },
+        pointer: { xPx: -2.1, yPx: -1.1 },
+        idle: { xPx: 0.65, yPx: 0.16, periodMs: 24000, phase: 0.18 },
+      },
+      {
+        id: "concentric-song-circle",
+        mask: { image: "radial-gradient(circle at 50% 57%, #000 44%, rgb(0 0 0 / 0.58) 57%, transparent 73%)" },
+        pointer: { xPx: -4.1, yPx: -2.5 },
+        idle: { xPx: 0.42, yPx: 0.15, periodMs: 22000, phase: 0.53 },
+        breath: { min: 1.001, max: 1.006, periodMs: 23000, phase: 0.2 },
+        transformOrigin: "50% 57%",
+      },
+    ],
+    focus: { center: [0.5, 0.57], radius: 0.46 },
+    accents: [],
+  }),
+
+  "/heritage/song/dong-grand-song-children-competition.webp": withDefaults({
+    fit: "cover",
+    objectPosition: "48% 46%",
+    fallbackColor: "#413739",
+    layers: [{
+      id: "children-song-line",
+      mask: { image: "radial-gradient(ellipse 49% 48% at 48% 56%, #000 44%, rgb(0 0 0 / 0.52) 63%, transparent 82%)" },
+      pointer: { xPx: -3.7, yPx: -2.2 },
+      idle: { xPx: 0.5, yPx: 0.16, periodMs: 23000, phase: 0.36 },
+      breath: { min: 1.001, max: 1.005, periodMs: 24000, phase: 0.54 },
+      transformOrigin: "48% 58%",
+    }],
+    focus: { center: [0.48, 0.46], radius: 0.5 },
+    accents: [{
+      id: "children-silver-headdresses",
+      kind: "glint",
+      d: "M 8 24 C 16 13 24 13 31 23 M 31 22 C 40 11 49 12 57 22 M 55 23 C 64 13 73 14 81 25 M 76 24 C 84 16 91 18 96 28",
+      durationMs: 9800,
+      phase: 0.28,
+      opacity: 0.055,
+      focusBoost: 0.11,
+      color: SILVER,
+      strokeWidth: 0.42,
+      segment: "0.035 0.965",
+    }],
+  }),
+
   "/heritage/song/dong-grand-song-liping-panorama-hero.webp": withDefaults({
-    fit: "contain",
+    fit: "cover",
     objectPosition: "50% 50%",
     fallbackColor: "#d8d0bf",
     layers: [

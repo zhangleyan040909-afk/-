@@ -4,6 +4,7 @@ import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { AnimatedImageHero, type AnimatedHeroProfile } from "./AnimatedImageHero";
+import { FullscreenVillageHero } from "./FullscreenVillageHero";
 import type { MediaAsset, Topic } from "./site-data";
 import styles from "./topic.module.css";
 
@@ -39,6 +40,9 @@ export function TopicStoryCarousel({
   );
 
   const slideCount = uniqueSlides.length;
+  const hasVillagePanorama = uniqueSlides.some(
+    (slide) => slide.media.src === "/heritage/song/dong-grand-song-liping-panorama-hero.webp",
+  );
   const isPaused = Boolean(reduceMotion) || interactionPaused || !pageVisible || !inView || slideCount < 2;
 
   const showSlide = useCallback(
@@ -98,7 +102,7 @@ export function TopicStoryCarousel({
   return (
     <div
       ref={carouselRef}
-      className={`${styles.storyCarousel} ${isPaused ? styles.storyCarouselPaused : ""}`}
+      className={`${styles.storyCarousel} ${hasVillagePanorama ? styles.storyCarouselPanorama : ""} ${isPaused ? styles.storyCarouselPaused : ""}`}
       data-profile={profile}
       role="region"
       aria-roledescription="轮播"
@@ -123,40 +127,57 @@ export function TopicStoryCarousel({
           style={{ transform: `translate3d(-${activeIndex * 100}%, 0, 0)` }}
         >
           {uniqueSlides.map((slide, index) => {
-            const isPanorama = slide.media.width / slide.media.height > 2.4;
+            const isVillagePanorama = slide.media.src === "/heritage/song/dong-grand-song-liping-panorama-hero.webp";
+            const chapterPanel = (
+              <>
+                <div className={styles.storyChapterMark} data-village-panel-part="0">
+                  <span aria-hidden="true">{mark}</span>
+                  <p>{slide.chapter.eyebrow}</p>
+                </div>
+                <div className={styles.storyChapterCopy}>
+                  <p className={styles.storyCount} data-village-panel-part="1">
+                    线索 {String(index + 1).padStart(2, "0")} / {String(slideCount).padStart(2, "0")}
+                  </p>
+                  <h3 data-village-panel-part="2">{slide.chapter.title}</h3>
+                  <p data-village-panel-part="3">{slide.chapter.body}</p>
+                </div>
+              </>
+            );
             return (
               <article
-                className={`${styles.storySlide} ${isPanorama ? styles.storySlideWide : ""}`}
+                className={`${styles.storySlide} ${isVillagePanorama ? styles.storySlideWide : ""}`}
                 key={slide.media.src}
                 aria-hidden={index !== activeIndex}
                 inert={index !== activeIndex}
               >
-                <figure className={styles.storyMediaPanel}>
-                  <div className={styles.storyImageWrap}>
-                    <AnimatedImageHero
-                      src={slide.media.src}
-                      alt={slide.media.alt}
-                      width={slide.media.width}
-                      height={slide.media.height}
-                      active={index === activeIndex}
-                      priority={index === 0}
-                    />
-                  </div>
-                </figure>
+                {isVillagePanorama ? (
+                  <FullscreenVillageHero
+                    src={slide.media.src}
+                    alt={slide.media.alt}
+                    active={index === activeIndex}
+                  >
+                    {chapterPanel}
+                  </FullscreenVillageHero>
+                ) : (
+                  <>
+                    <figure className={styles.storyMediaPanel}>
+                      <div className={styles.storyImageWrap}>
+                        <AnimatedImageHero
+                          src={slide.media.src}
+                          alt={slide.media.alt}
+                          width={slide.media.width}
+                          height={slide.media.height}
+                          active={index === activeIndex}
+                          priority={index === 0}
+                        />
+                      </div>
+                    </figure>
 
-                <div className={styles.storyCopyPanel}>
-                  <div className={styles.storyChapterMark}>
-                    <span aria-hidden="true">{mark}</span>
-                    <p>{slide.chapter.eyebrow}</p>
-                  </div>
-                  <div className={styles.storyChapterCopy}>
-                    <p className={styles.storyCount}>
-                      线索 {String(index + 1).padStart(2, "0")} / {String(slideCount).padStart(2, "0")}
-                    </p>
-                    <h3>{slide.chapter.title}</h3>
-                    <p>{slide.chapter.body}</p>
-                  </div>
-                </div>
+                    <div className={styles.storyCopyPanel}>
+                      {chapterPanel}
+                    </div>
+                  </>
+                )}
               </article>
             );
           })}

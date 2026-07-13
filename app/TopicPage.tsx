@@ -84,7 +84,7 @@ export function TopicPage({ topic }: { topic: Topic }) {
       </nav>
 
       <header className={styles.hero}>
-        <figure className={`${styles.heroMedia} ${topic.slug === "patterns" ? styles.containHero : ""}`}>
+        <figure className={styles.heroMedia}>
           <img
             src={topic.hero.src}
             alt={topic.hero.alt}

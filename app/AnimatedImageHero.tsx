@@ -19,7 +19,7 @@ import {
 import styles from "./animated-image-hero.module.css";
 
 /** Retained for carousel/topic semantics only. Image motion is never selected from this value. */
-export type AnimatedHeroProfile = "weave" | "song" | "build" | "patterns" | "people" | "field";
+export type AnimatedHeroProfile = "weave" | "song" | "build" | "field";
 
 type ImageStatus = "loading" | "loaded" | "error";
 

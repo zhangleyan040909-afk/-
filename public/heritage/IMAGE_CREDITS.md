@@ -96,3 +96,19 @@ All production assets below were converted to WebP at quality 82. Images were au
 - Author: S Pakhrin from DC, USA
 - License: [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
 - Processing: scaled from 5472×3648 to 1440×960; no crop
+
+### `song/dong-grand-song-qiandongnan-circle.webp`
+
+- Subject: Dong Grand Song singers, local residents and visitors arranged in concentric circles beside the water in Qiandongnan, Guizhou
+- Source page: [People's Daily Online — Thousands revel in Grand Song of Dong in SW China's Guizhou](https://en.people.cn/n3/2023/0619/c90000-20033468.html)
+- Photographer / credit: People's Daily Online / Wu Guanghui
+- Rights: Copyright retained by the source; used here as a web-sized editorial reference
+- Processing: converted from the 860×644 source rendition to WebP; no crop
+
+### `song/dong-grand-song-children-competition.webp`
+
+- Subject: Children performing Dong Grand Song at a singing competition in Congjiang County, Guizhou
+- Source page: [People's Daily Online — Cross-over collaboration injects greater vitality into Grand Song](https://en.people.cn/n3/2025/0324/c90000-20292963.html)
+- Photographer / credit: People's Daily Online / Wu Dejun
+- Rights: Copyright retained by the source; used here as a web-sized editorial reference
+- Processing: converted from the 1267×843 source rendition to WebP; no crop

@@ -68,15 +68,13 @@ test("uses the requested rAF video crossfade, blur text, glass, and reduced-moti
 });
 
 const topicCases = [
-  ["/weave", "经纬藏山", "zhuang-brocade-loom-binyang-hero.webp"],
+  ["/weave", "经纬藏山", "zhuang-textile-shop-folk-village.webp"],
   ["/song", "众声成寨", "dong-grand-song-smithsonian-01.webp"],
-  ["/build", "桥楼入云", "chengyang-bridge-hero.webp"],
-  ["/patterns", "纹样有信", "motif-panels-v2.png"],
-  ["/people", "手艺有名", "dong-grand-song-smithsonian-01.webp"],
-  ["/field", "入桂有路", "longji-terraces-hero.webp"],
+  ["/build", "桥楼入云", "chengyang-village-overview.webp"],
+  ["/field", "入桂有路", "guilin-li-river-hero.webp"],
 ];
 
-test("renders six image-rich, sourced independent topic pages", async () => {
+test("renders four image-rich, sourced independent topic pages", async () => {
   for (const [pathname, title, heroName] of topicCases) {
     const response = await render(pathname);
     assert.equal(response.status, 200, pathname);
@@ -84,22 +82,33 @@ test("renders six image-rich, sourced independent topic pages", async () => {
     assert.match(html, new RegExp(`<h1[^>]*>${title}<\\/h1>`), pathname);
     assert.match(html, new RegExp(`<title>${title}｜听见锦纹里的风雨桥<\\/title>`), pathname);
     assert.match(html, new RegExp(heroName.replaceAll(".", "\\.")), pathname);
-    const imageSources = [...html.matchAll(/<img[^>]+\bsrc="([^"]+)"/g)].map((match) => match[1]);
-    assert.ok(imageSources.length >= 4, `${pathname} should render at least four images`);
-    assert.equal(new Set(imageSources).size, imageSources.length, `${pathname} should not repeat an image`);
+    const imgSources = [...html.matchAll(/<img[^>]+\bsrc="([^"]+)"/g)].map((match) => match[1]);
+    const svgImageSources = [...html.matchAll(/<image[^>]+\bhref="([^"]+)"/g)].map((match) => match[1]);
+    const imageSources = new Set([...imgSources, ...svgImageSources]);
+    assert.ok(imageSources.size >= 4, `${pathname} should render at least four distinct images`);
+    assert.equal(new Set(imgSources).size, imgSources.length, `${pathname} should not repeat a semantic image`);
     assert.match(html, /资料与延伸阅读/, pathname);
     assert.match(html, /继续沿线探索/, pathname);
     assert.doesNotMatch(html, /Wikimedia Commons|CC BY|已等比缩放|首图与许可/, pathname);
   }
 });
 
-test("uses a unique-image autoplay story carousel and a denser large-number archive", async () => {
-  const [topicPage, carousel, animatedHero, motionRecipes, animatedCss, topicCss] = await Promise.all([
+test("removes the obsolete patterns and people topic routes", async () => {
+  for (const pathname of ["/patterns", "/people"]) {
+    const response = await render(pathname);
+    assert.equal(response.status, 404, pathname);
+  }
+});
+
+test("uses a unique-image autoplay story carousel and a dedicated full-screen village camera", async () => {
+  const [topicPage, carousel, animatedHero, villageHero, motionRecipes, animatedCss, villageCss, topicCss] = await Promise.all([
     readFile(new URL("../app/TopicPage.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/TopicStoryCarousel.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/AnimatedImageHero.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/FullscreenVillageHero.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/image-motion-recipes.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/animated-image-hero.module.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/fullscreen-village-hero.module.css", import.meta.url), "utf8"),
     readFile(new URL("../app/topic.module.css", import.meta.url), "utf8"),
   ]);
 
@@ -110,6 +119,7 @@ test("uses a unique-image autoplay story carousel and a denser large-number arch
   assert.match(carousel, /useReducedMotion/);
   assert.match(carousel, /findIndex\(\(item\) => item\.media\.src === slide\.media\.src\)/);
   assert.match(carousel, /<AnimatedImageHero/);
+  assert.match(carousel, /<FullscreenVillageHero/);
   assert.doesNotMatch(carousel, /storyImageMeta|media\.credit|media\.license|media\.caption|media\.sourceHref/);
   assert.match(animatedHero, /function useImagePreload/);
   assert.match(animatedHero, /function usePointerParallax/);
@@ -121,10 +131,24 @@ test("uses a unique-image autoplay story carousel and a denser large-number arch
   assert.match(animatedHero, /recipe\.timing\?\.mobileScale \?\? 0\.35/);
   assert.match(animatedHero, /motionScaleRef\.current = coarse \|\| window\.innerWidth <= 768 \? mobileScale : 1/);
   assert.match(motionRecipes, /IMAGE_MOTION_RECIPES/);
-  assert.match(motionRecipes, /dong-grand-song-smithsonian-03\.webp[\s\S]*objectPosition: "56% 40%"[\s\S]*layers: \[\]/);
+  assert.match(motionRecipes, /dong-grand-song-liping-panorama-hero\.webp[\s\S]*fit: "cover"/);
   assert.match(animatedHero, /maskImage: layer\.mask\.image/);
   assert.match(animatedCss, /prefers-reduced-motion:\s*reduce/);
   assert.doesNotMatch(animatedCss, /animation:/);
+  assert.match(villageHero, /CAMERA_MS = 22_000/);
+  assert.match(villageHero, /ROAD_CYCLE_MS = 8_500/);
+  assert.match(villageHero, /function usePointerParallax/);
+  assert.match(villageHero, /useImagePreload/);
+  assert.match(villageHero, /useVisibilityPause/);
+  assert.match(villageHero, /requestAnimationFrame/);
+  assert.match(villageHero, /cancelAnimationFrame/);
+  assert.match(villageHero, /preserveAspectRatio="xMidYMid slice"/);
+  assert.match(villageHero, /Math\.min\(cameraScale, 1\.078\)/);
+  assert.match(villageCss, /min-height:\s*100%/);
+  assert.match(villageCss, /rgb\(5 38 45 \/ 86%\)/);
+  assert.match(villageCss, /right:\s*clamp\(32px, 6vw, 110px\)/);
+  assert.match(villageCss, /prefers-reduced-motion:\s*reduce/);
+  assert.doesNotMatch(villageCss, /(?:transition|animation):/);
   assert.match(topicCss, /\.storyCarousel/);
   assert.match(topicCss, /\.storySlide[\s\S]*min-height:\s*max\(100svh/);
   assert.match(topicCss, /\.storyMediaPanel[\s\S]*position:\s*absolute[\s\S]*inset:\s*0/);
@@ -163,9 +187,12 @@ test("keeps all production media local and present", async () => {
     "public/videos/handloom-pexels-3967186.mp4",
     "public/heritage/weave/zhuang-brocade-loom-binyang-hero.webp",
     "public/heritage/song/dong-grand-song-smithsonian-01.webp",
-    "public/heritage/build/chengyang-bridge-hero.webp",
+    "public/heritage/song/dong-grand-song-qiandongnan-circle.webp",
+    "public/heritage/song/dong-grand-song-children-competition.webp",
+    "public/heritage/build/chengyang-village-overview.webp",
+    "public/heritage/build/chengyang-yongji-bridge.webp",
     "public/heritage/build/sanjiang-drum-tower-wide.webp",
-    "public/heritage/landscape/longji-terraces-hero.webp",
+    "public/heritage/landscape/guilin-li-river-hero.webp",
   ];
   await Promise.all(assets.map((asset) => access(new URL(`../${asset}`, import.meta.url))));
   await assert.rejects(access(new URL("public/_sites-preview", templateRoot)));
