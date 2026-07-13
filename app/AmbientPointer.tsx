@@ -29,8 +29,8 @@ export function AmbientPointer({ scopeRef }: AmbientPointerProps) {
     const scope = scopeRef.current;
     if (!scope) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const coarse = window.matchMedia("(hover: none), (pointer: coarse)");
-    if (reduceMotion.matches || coarse.matches) return;
+    const finePointer = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
+    if (reduceMotion.matches || !finePointer.matches) return;
 
     const state: PointerState = {
       x: window.innerWidth / 2,
@@ -50,13 +50,15 @@ export function AmbientPointer({ scopeRef }: AmbientPointerProps) {
 
     const flush = () => {
       frame = null;
-      const lerp = 0.075;
-      state.x += (state.targetX - state.x) * lerp;
-      state.y += (state.targetY - state.y) * lerp;
-      state.driftX += (state.targetDriftX - state.driftX) * 0.06;
-      state.driftY += (state.targetDriftY - state.driftY) * 0.06;
-      state.ornamentDriftX += (state.targetOrnamentDriftX - state.ornamentDriftX) * 0.055;
-      state.ornamentDriftY += (state.targetOrnamentDriftY - state.ornamentDriftY) * 0.055;
+      const cursorLerp = 0.22;
+      const sceneLerp = 0.12;
+      const ornamentLerp = 0.14;
+      state.x += (state.targetX - state.x) * cursorLerp;
+      state.y += (state.targetY - state.y) * cursorLerp;
+      state.driftX += (state.targetDriftX - state.driftX) * sceneLerp;
+      state.driftY += (state.targetDriftY - state.driftY) * sceneLerp;
+      state.ornamentDriftX += (state.targetOrnamentDriftX - state.ornamentDriftX) * ornamentLerp;
+      state.ornamentDriftY += (state.targetOrnamentDriftY - state.ornamentDriftY) * ornamentLerp;
       scope.style.setProperty("--cursor-x", `${state.x.toFixed(2)}px`);
       scope.style.setProperty("--cursor-y", `${state.y.toFixed(2)}px`);
       scope.style.setProperty("--drift-x", `${state.driftX.toFixed(2)}px`);

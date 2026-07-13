@@ -38,7 +38,7 @@ test("server-renders the cinematic heritage landing page", async () => {
 });
 
 test("uses the rAF media, soundscape, shared Eastern glass system, and drag navigation", async () => {
-  const [page, landing, fadingVideo, blurText, soundscape, glassNav, ambientPointer, glassCss, globals, layout] = await Promise.all([
+  const [page, landing, fadingVideo, blurText, soundscape, glassNav, ambientPointer, glassCss, globals, layout, homeCss] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/HeritageLanding.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/FadingVideo.tsx", import.meta.url), "utf8"),
@@ -49,6 +49,7 @@ test("uses the rAF media, soundscape, shared Eastern glass system, and drag navi
     readFile(new URL("../app/ui/glass/glass.module.css", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/home.module.css", import.meta.url), "utf8"),
   ]);
 
   assert.match(page, /<HeritageLanding \/>/);
@@ -59,7 +60,10 @@ test("uses the rAF media, soundscape, shared Eastern glass system, and drag navi
   assert.match(landing, /<GlassNav items=\{NAV_LINKS\}/);
   assert.match(landing, /<FieldRoute variant="compact"/);
   assert.match(landing, /styles\.heroOrnament/);
+  assert.match(landing, /styles\.heroOrnamentDrift/);
   assert.match(landing, /heritage-divider-v2\.png/);
+  assert.match(landing, /styles\.themeCard/);
+  assert.doesNotMatch(landing, /styles\.themeStory/);
   assert.doesNotMatch(landing, /styles\.logo|navSpacer/);
   assert.match(fadingVideo, /FADE_MS = 500/);
   assert.match(fadingVideo, /FADE_OUT_LEAD = 0\.55/);
@@ -82,8 +86,12 @@ test("uses the rAF media, soundscape, shared Eastern glass system, and drag navi
   assert.match(glassNav, /releasePointerCapture/);
   assert.match(glassNav, /requestAnimationFrame/);
   assert.match(ambientPointer, /requestAnimationFrame/);
+  assert.match(ambientPointer, /const cursorLerp = 0\.22/);
+  assert.match(ambientPointer, /any-pointer: fine/);
   assert.match(ambientPointer, /--drift-x/);
   assert.match(ambientPointer, /--ornament-drift-x/);
+  assert.match(homeCss, /\.themeGrid[\s\S]{0,180}grid-template-columns:\s*repeat\(3/);
+  assert.match(homeCss, /\.heroOrnamentDrift[\s\S]{0,220}--ornament-drift-x/);
   assert.match(glassCss, /scale\(0\.985\)/);
   assert.match(glassCss, /prefers-reduced-transparency:\s*reduce/);
   assert.match(glassCss, /forced-colors:\s*active/);
@@ -99,7 +107,7 @@ const topicCases = [
   ["/weave", "经纬藏山", "zhuang-textile-shop-folk-village.webp"],
   ["/song", "众声成寨", "dong-grand-song-smithsonian-01.webp"],
   ["/build", "桥楼入云", "chengyang-village-overview.webp"],
-  ["/field", "入桂有路", "guilin-li-river-hero.webp"],
+  ["/field", "五日入桂", "guilin-li-river-hero.webp"],
 ];
 
 test("renders four image-rich, sourced independent topic pages", async () => {
@@ -197,10 +205,13 @@ test("renders an accessible horizontal-to-vertical field route with attached gla
     readFile(new URL("../app/field-route.module.css", import.meta.url), "utf8"),
   ]);
 
-  assert.match(fieldRoute, /桂林/);
-  assert.match(fieldRoute, /龙脊/);
+  assert.match(fieldRoute, /崇左/);
+  assert.match(fieldRoute, /柳州/);
+  assert.match(fieldRoute, /程阳八寨/);
   assert.match(fieldRoute, /三江/);
   assert.match(fieldRoute, /德天/);
+  assert.match(fieldRoute, /第 5 天/);
+  assert.doesNotMatch(fieldRoute, /桂林|龙脊/);
   assert.match(fieldRoute, /aria-expanded=\{isActive\}/);
   assert.match(fieldRoute, /aria-controls=\{panelId\}/);
   assert.match(fieldRoute, /aria-live="polite"/);

@@ -2,7 +2,14 @@
 
 /* eslint-disable @next/next/no-img-element -- Vinext preview does not expose an image optimizer binding. */
 
-import { ArrowUpRight, Compass, GlobeHemisphereWest } from "@phosphor-icons/react";
+import {
+  ArrowUpRight,
+  Compass,
+  DiamondsFour,
+  GlobeHemisphereWest,
+  MusicNotes,
+  TreeStructure,
+} from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useRef, useState } from "react";
 import { AmbientPointer } from "./AmbientPointer";
@@ -33,6 +40,7 @@ const THEMES = [
     title: "经纬壮锦",
     copy: "以棉纱为经、彩线为纬，让凤鸟、花草与几何秩序在一梭一线间显形。",
     tags: ["经纬成纹", "凤纹意象", "生活器物", "当代转译"],
+    icon: DiamondsFour,
     image: "/heritage/weave/zhuang-brocade-loom-binyang-hero.webp",
     alt: "壮锦织机上的经纬和彩线",
   },
@@ -44,6 +52,7 @@ const THEMES = [
     title: "侗族大歌",
     copy: "无指挥、无乐器伴奏的多声部歌唱，在鼓楼与村寨中保存历史、情感和共同记忆。",
     tags: ["众低独高", "口传心授", "鼓楼歌班", "自然声景"],
+    icon: MusicNotes,
     image: "/heritage/song/dong-grand-song-qiandongnan-circle.webp",
     alt: "侗族歌班围坐演唱多声部大歌",
   },
@@ -55,6 +64,7 @@ const THEMES = [
     title: "侗族建筑",
     copy: "鼓楼与风雨桥以木构相衔，把通行、休憩、议事与歌唱编织成村寨的公共生活。",
     tags: ["木构榫卯", "风雨桥廊", "鼓楼聚落", "公共空间"],
+    icon: TreeStructure,
     image: "/heritage/build/chengyang-bridge-river.webp",
     alt: "程阳风雨桥横跨河流并连接侗寨",
   },
@@ -109,15 +119,17 @@ export function HeritageLanding() {
             {...entrance(0.48, reduceMotion)}
             aria-hidden="true"
           >
-            <figure className={styles.heritageCrop}>
-              <img
-                src={siteAssetPath("/heritage-divider-v2.png")}
-                alt=""
-                decoding="async"
-              />
-            </figure>
-            <div className={`${styles.soundHalo} ${soundscapeActive ? styles.isActive : ""}`}>
-              <span /><span /><span />
+            <div className={styles.heroOrnamentDrift}>
+              <figure className={styles.heritageCrop}>
+                <img
+                  src={siteAssetPath("/heritage-divider-v2.png")}
+                  alt=""
+                  decoding="async"
+                />
+              </figure>
+              <div className={`${styles.soundHalo} ${soundscapeActive ? styles.isActive : ""}`}>
+                <span /><span /><span />
+              </div>
             </div>
           </motion.div>
 
@@ -220,44 +232,38 @@ export function HeritageLanding() {
             </motion.header>
 
             <div className={styles.themeGrid}>
-              {THEMES.map((theme, index) => (
-                <motion.article
-                  className={`${styles.themeStory} ${styles[theme.kind]}`}
-                  key={theme.href}
-                  initial={reduceMotion ? false : { opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: reduceMotion ? 0.2 : 0.68, delay: reduceMotion ? 0 : index * 0.09 }}
-                >
-                  <figure className={styles.themeMedia}>
-                    <img
-                      src={siteAssetPath(theme.image)}
-                      alt={theme.alt}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <GlassChapterLabel className={styles.themeLabel} shape={theme.shape}>
-                      {theme.mark} / {theme.title}
-                    </GlassChapterLabel>
-                    <span className={styles.themeSignal} aria-hidden="true"><i /><i /><i /></span>
-                  </figure>
-
-                  <div className={styles.themeCopy}>
-                    <span className={styles.themeIndex}>0{index + 1}</span>
-                    <div>
-                      <p className={styles.themeMark}>{theme.mark}</p>
-                      <h3>{theme.title}</h3>
-                      <p className={styles.themeDescription}>{theme.copy}</p>
-                      <ul className={styles.tags} aria-label={`${theme.title}线索`}>
+              {THEMES.map((theme, index) => {
+                const Icon = theme.icon;
+                return (
+                  <motion.article
+                    className={`${styles.themeCard} ${styles[theme.kind]}`}
+                    key={theme.href}
+                    initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.24 }}
+                    transition={{ duration: reduceMotion ? 0.2 : 0.62, delay: reduceMotion ? 0 : index * 0.08 }}
+                  >
+                    <div className={styles.cardTop}>
+                      <span className={styles.cardIcon} aria-hidden="true">
+                        <Icon weight="duotone" />
+                      </span>
+                      <ul className={styles.cardTags} aria-label={`${theme.title}线索`}>
                         {theme.tags.map((tag) => <li key={tag}>{tag}</li>)}
                       </ul>
+                    </div>
+
+                    <div className={styles.cardBottom}>
+                      <span className={styles.cardIndex}>0{index + 1}</span>
+                      <span className={styles.cardMark} aria-hidden="true">{theme.mark}</span>
+                      <h3>{theme.title}</h3>
+                      <p>{theme.copy}</p>
                       <GlassButton href={theme.href} variant="subtle" shape={theme.shape} aria-label={`进入${theme.title}专题`}>
                         深入这一章 <ArrowUpRight weight="bold" />
                       </GlassButton>
                     </div>
-                  </div>
-                </motion.article>
-              ))}
+                  </motion.article>
+                );
+              })}
             </div>
 
             <FieldRoute variant="compact" className={styles.fieldRoute} />

@@ -76,6 +76,10 @@ export const sourceLinks = {
     label: "广西壮族自治区人民政府：德天跨国瀑布",
     href: "https://www.gxzf.gov.cn/gxydm/yw_29788/t19106562.shtml",
   },
+  huashanUnesco: {
+    label: "UNESCO：左江花山岩画文化景观",
+    href: "https://whc.unesco.org/en/list/1508/",
+  },
 };
 
 const image = {
@@ -393,19 +397,19 @@ export const topics: Record<TopicSlug, Topic> = {
     sources: [sourceLinks.chengyangMct, sourceLinks.dongArchitectureNeac], related: ["song", "field", "weave"],
   },
   field: {
-    slug: "field", href: "/field", mark: "行", title: "入桂有路", verse: "带问而行，循声入寨", tone: "field",
-    lead: "从桂林喀斯特、龙脊梯田到三江侗寨与边关瀑布，山水不是背景，而是农业、建筑、歌声与手艺共同生长的条件。",
+    slug: "field", href: "/field", mark: "行", title: "五日入桂", verse: "从锦纹出发，沿边关山水，入侗寨听歌", tone: "field",
+    lead: "五天路线从崇左壮锦访谈出发，第二天走进德天、明仕与花山，第三天转场柳州并整理线索，第四、五天进入三江程阳八寨，分别调研侗族木构建筑与侗族大歌。",
     hero: image.liRiver,
     gallery: [image.liRiverRafts, image.longjiFarmer, image.detian],
-    facts: [{ value: "4 线", label: "织、歌、构、山水同步采集" }, { value: "5 日", label: "从行前准备到社区回馈" }, { value: "可追溯", label: "每条素材记录地点、讲述人与授权" }],
+    facts: [{ value: "5 天", label: "从崇左经柳州进入三江" }, { value: "5 站", label: "壮锦、边关、转场、木构与侗歌" }, { value: "3 主题", label: "织、构、歌贯穿实践路线" }],
     chapters: [
-      { eyebrow: "桂林与阳朔", title: "峰林沿水展开", body: "南方喀斯特塑造了桂林峰林与漓江水路。行走其中，要观察地貌如何影响村落选址、交通方式与地方叙事。" },
-      { eyebrow: "龙脊梯田", title: "沿等高线生长的知识", body: "梯田把坡地、水源、稻作与社区协作编织在一起。联合国粮农组织的全球重要农业文化遗产资料，为理解这种长期适应提供了入口。" },
-      { eyebrow: "边关瀑布", title: "水从边关落下", body: "德天瀑布与喀斯特河谷呈现跨境水系的巨大尺度。把宽景与水声、河岸路径和社区讲述并置，才能从风景继续走向边境往来与地方生活。" },
+      { eyebrow: "第 1—2 天 · 崇左", title: "从壮锦访谈走向边关山水", body: "第一天围绕壮锦纹样、织造、文创产业和青年参与开展访谈；第二天走访德天跨国瀑布、明仕田园与花山岩画，观察非遗、民族文化与地方文旅如何相互连接。" },
+      { eyebrow: "第 3 天 · 柳州", title: "在转场中整理线索", body: "从崇左转场柳州，集中整理前两天的录音、照片、视频和观察笔记，并形成进入三江之后关于侗族大歌与木构建筑的调研提纲。" },
+      { eyebrow: "第 4—5 天 · 三江", title: "先读桥楼，再听大歌", body: "第四天走访程阳永济桥、鼓楼、寨门与街巷，观察侗寨木构空间；第五天访谈歌队、传习人或演出组织者，了解侗族大歌的学习、演唱与传承。" },
     ],
-    fieldwork: ["每日备份照片、视频、录音与采访纪要", "按地点、人物、时间与授权状态命名素材", "每天标记缺图、缺音频与待确认内容", "把阶段成果带回社区进行核对与反馈"],
-    cards: [{ title: "Day 1", text: "统一问题、设备、命名与授权流程。" }, { title: "Day 2", text: "进入织造现场，采集经纬与人物。" }, { title: "Day 3–4", text: "在侗寨记录歌声、鼓楼与风雨桥。" }, { title: "Day 5", text: "整理图谱，并向社区反馈初版成果。" }],
-    sources: [sourceLinks.unescoKarst, sourceLinks.longjiFao, sourceLinks.detianGx, sourceLinks.chengyangMct], related: ["weave", "song", "build"],
+    fieldwork: ["第 1 天｜崇左：访谈驻村书记、壮锦传承人、工坊或合作社成员", "第 2 天｜边关山水：走访德天跨国瀑布、明仕田园与花山岩画", "第 3 天｜柳州中转：整理前两天材料并形成三江调研提纲", "第 4 天｜程阳八寨：调研永济桥、鼓楼、寨门与村寨公共空间", "第 5 天｜三江侗歌：访谈歌队、传习人或演出组织者"],
+    cards: [{ title: "崇左 · 壮锦访谈", text: "纹样、织造、文创产业、村集体发展与青年参与。" }, { title: "崇左 · 边关山水", text: "德天、明仕与花山之间的民族文化和文旅融合。" }, { title: "柳州 · 转场复盘", text: "整理访谈与影像，并明确进入三江后的重点问题。" }, { title: "程阳 · 木构空间", text: "风雨桥、鼓楼、寨门与街巷中的公共生活。" }, { title: "三江 · 侗族大歌", text: "学习方式、演唱场合、歌词含义与青年传播。" }],
+    sources: [sourceLinks.zhuangIhchina, sourceLinks.detianGx, sourceLinks.huashanUnesco, sourceLinks.chengyangMct, sourceLinks.unescoDong, sourceLinks.dongNeac], related: ["weave", "song", "build"],
   },
 };
 

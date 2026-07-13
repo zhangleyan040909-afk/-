@@ -1,8 +1,8 @@
 .aura {
   position: fixed;
   z-index: 65;
-  top: var(--cursor-y);
-  left: var(--cursor-x);
+  top: 0;
+  left: 0;
   width: 34px;
   height: 34px;
   border: 1px solid rgb(189 138 59 / 72%);
@@ -10,10 +10,12 @@
   opacity: var(--cursor-opacity, 0);
   background: radial-gradient(circle, rgb(255 247 226 / 11%), transparent 64%);
   box-shadow: 0 0 0 7px rgb(11 62 71 / 7%), inset 0 0 14px rgb(255 255 255 / 16%);
-  transform: translate3d(-50%, -50%, 0);
+  transform:
+    translate3d(var(--cursor-x), var(--cursor-y), 0)
+    translate3d(-50%, -50%, 0);
   transition: opacity 180ms ease;
   pointer-events: none;
-  will-change: top, left;
+  will-change: transform;
 }
 
 .rippleLayer {
@@ -40,7 +42,7 @@
   100% { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(4.4); }
 }
 
-@media (max-width: 780px), (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+@media (max-width: 780px), (any-hover: none) and (any-pointer: coarse), (prefers-reduced-motion: reduce) {
   .aura,
   .rippleLayer { display: none; }
 }
