@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
@@ -25,13 +26,28 @@ type GlassNavProps = {
 };
 
 type Slot = { x: number; width: number; center: number };
+type PointerSample = { x: number; time: number };
+
+const VELOCITY_WINDOW_MS = 96;
+const MOMENTUM_HORIZON_MS = 172;
+const FLING_THRESHOLD = 0.34;
+const MAX_RELEASE_VELOCITY = 2.8;
+const SPRING_OMEGA = 17;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
+function rubberBand(value: number, min: number, max: number) {
+  if (value >= min && value <= max) return value;
+  const edge = value < min ? min : max;
+  const distance = value - edge;
+  const softened = (distance * 0.28) / (1 + Math.abs(distance) / 88);
+  return edge + softened;
+}
+
 export function GlassNav({ items, activeHref, ariaLabel = "主导航" }: GlassNavProps) {
-  const initialIndex = useMemo(
+  const activeIndex = useMemo(
     () => Math.max(0, items.findIndex((item) => item.href === activeHref)),
     [activeHref, items],
   );
@@ -44,20 +60,83 @@ export function GlassNav({ items, activeHref, ariaLabel = "主导航" }: GlassNa
   const grabOffsetRef = useRef(0);
   const lensXRef = useRef(0);
   const dragTargetRef = useRef(0);
-  const frameRef = useRef<number | null>(null);
+  const dragFrameRef = useRef<number | null>(null);
+  const snapFrameRef = useRef<number | null>(null);
   const scrollFrameRef = useRef<number | null>(null);
-  const previewRef = useRef(initialIndex);
-  const [previewIndex, setPreviewIndex] = useState(initialIndex);
+  const pointerSamplesRef = useRef<PointerSample[]>([]);
+  const previewRef = useRef(activeIndex);
+  const activeIndexRef = useRef(activeIndex);
+  const draggingRef = useRef(false);
+  const preserveReleaseMotionRef = useRef(false);
+  const reducedMotionRef = useRef(false);
+  const [previewIndex, setPreviewIndex] = useState(activeIndex);
   const [isDragging, setIsDragging] = useState(false);
 
-  const setLensPosition = useCallback((x: number, immediate = false) => {
+  const cancelSnap = useCallback(() => {
+    if (snapFrameRef.current !== null) {
+      cancelAnimationFrame(snapFrameRef.current);
+      snapFrameRef.current = null;
+    }
+  }, []);
+
+  const setLensPosition = useCallback((x: number) => {
     const rail = railRef.current;
     if (!rail) return;
     lensXRef.current = x;
-    rail.style.setProperty("--lens-x", `${x}px`);
-    if (immediate) rail.style.setProperty("--lens-ease", "0ms");
-    else rail.style.removeProperty("--lens-ease");
+    rail.style.setProperty("--lens-x", `${x.toFixed(3)}px`);
   }, []);
+
+  const setPreview = useCallback((index: number) => {
+    if (index === previewRef.current) return;
+    previewRef.current = index;
+    setPreviewIndex(index);
+  }, []);
+
+  const nearestSlot = useCallback((center: number) => {
+    let result = 0;
+    let distance = Number.POSITIVE_INFINITY;
+    slotsRef.current.forEach((slot, index) => {
+      const nextDistance = Math.abs(slot.center - center);
+      if (nextDistance < distance) {
+        result = index;
+        distance = nextDistance;
+      }
+    });
+    return result;
+  }, []);
+
+  const animateTo = useCallback((index: number, initialVelocity = 0) => {
+    const slot = slotsRef.current[index];
+    if (!slot) return;
+    cancelSnap();
+    setPreview(index);
+
+    const startX = lensXRef.current;
+    const targetX = slot.x;
+    if (reducedMotionRef.current || Math.abs(targetX - startX) < 0.1) {
+      setLensPosition(targetX);
+      return;
+    }
+
+    // Exact critically damped solution. Starting from the presentation value and
+    // carrying the release velocity removes the seam between drag and settling.
+    const displacement = startX - targetX;
+    const velocityTerm = initialVelocity + SPRING_OMEGA * displacement;
+    const startedAt = performance.now();
+    const tick = (now: number) => {
+      const elapsed = Math.max(0, (now - startedAt) / 1000);
+      const decay = Math.exp(-SPRING_OMEGA * elapsed);
+      const nextX = targetX + (displacement + velocityTerm * elapsed) * decay;
+      setLensPosition(nextX);
+      if (Math.abs(nextX - targetX) <= 0.12 || elapsed >= 0.68) {
+        setLensPosition(targetX);
+        snapFrameRef.current = null;
+        return;
+      }
+      snapFrameRef.current = requestAnimationFrame(tick);
+    };
+    snapFrameRef.current = requestAnimationFrame(tick);
+  }, [cancelSnap, setLensPosition, setPreview]);
 
   const measure = useCallback(() => {
     const rail = railRef.current;
@@ -75,9 +154,9 @@ export function GlassNav({ items, activeHref, ariaLabel = "主导航" }: GlassNa
     if (slots.length !== items.length) return;
     slotsRef.current = slots;
     railRectRef.current = railRect;
-    rail.style.setProperty("--lens-width", `${slots[0].width}px`);
     const target = slots[previewRef.current] ?? slots[0];
-    setLensPosition(target.x);
+    rail.style.setProperty("--lens-width", `${target.width}px`);
+    if (!draggingRef.current) setLensPosition(target.x);
   }, [items.length, setLensPosition]);
 
   useEffect(() => {
@@ -89,6 +168,29 @@ export function GlassNav({ items, activeHref, ariaLabel = "主导航" }: GlassNa
     void document.fonts?.ready.then(measure);
     return () => observer.disconnect();
   }, [measure]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncPreference = () => {
+      reducedMotionRef.current = media.matches;
+      if (media.matches && snapFrameRef.current !== null) {
+        cancelSnap();
+        const slot = slotsRef.current[previewRef.current];
+        if (slot) setLensPosition(slot.x);
+      }
+    };
+    syncPreference();
+    media.addEventListener("change", syncPreference);
+    return () => media.removeEventListener("change", syncPreference);
+  }, [cancelSnap, setLensPosition]);
+
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+    if (draggingRef.current) return;
+    previewRef.current = activeIndex;
+    setPreviewIndex(activeIndex);
+    animateTo(activeIndex);
+  }, [activeIndex, animateTo]);
 
   useEffect(() => {
     const updateScroll = () => {
@@ -110,68 +212,123 @@ export function GlassNav({ items, activeHref, ariaLabel = "主导航" }: GlassNa
   }, []);
 
   useEffect(() => () => {
-    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-  }, []);
+    cancelSnap();
+    if (dragFrameRef.current !== null) cancelAnimationFrame(dragFrameRef.current);
+  }, [cancelSnap]);
 
-  const nearestSlot = useCallback((center: number) => {
-    let result = 0;
-    let distance = Number.POSITIVE_INFINITY;
-    slotsRef.current.forEach((slot, index) => {
-      const nextDistance = Math.abs(slot.center - center);
-      if (nextDistance < distance) {
-        result = index;
-        distance = nextDistance;
-      }
-    });
-    return result;
-  }, []);
-
-  const flushDrag = useCallback(() => {
-    frameRef.current = null;
+  const applyDragPosition = useCallback((rawX: number) => {
+    dragFrameRef.current = null;
     const slots = slotsRef.current;
     if (!slots.length) return;
-    const width = slots[0].width;
     const minX = slots[0].x;
     const maxX = slots[slots.length - 1].x;
-    const nextX = clamp(dragTargetRef.current, minX, maxX);
-    setLensPosition(nextX, true);
-    const index = nearestSlot(nextX + width / 2);
-    if (index !== previewRef.current) {
-      previewRef.current = index;
-      setPreviewIndex(index);
-    }
-  }, [nearestSlot, setLensPosition]);
+    const nextX = rubberBand(rawX, minX, maxX);
+    setLensPosition(nextX);
+    setPreview(nearestSlot(clamp(nextX, minX, maxX) + slots[0].width / 2));
+  }, [nearestSlot, setLensPosition, setPreview]);
 
   const scheduleDrag = useCallback((x: number) => {
     dragTargetRef.current = x;
-    if (frameRef.current === null) frameRef.current = requestAnimationFrame(flushDrag);
-  }, [flushDrag]);
+    if (dragFrameRef.current === null) {
+      dragFrameRef.current = requestAnimationFrame(() => applyDragPosition(dragTargetRef.current));
+    }
+  }, [applyDragPosition]);
 
-  const snapTo = useCallback((index: number) => {
-    const slot = slotsRef.current[index];
-    if (!slot) return;
-    previewRef.current = index;
-    setPreviewIndex(index);
-    setLensPosition(slot.x);
-  }, [setLensPosition]);
+  const recordPointerSample = useCallback((x: number, time: number) => {
+    const samples = pointerSamplesRef.current;
+    const last = samples[samples.length - 1];
+    if (last && time < last.time) samples.length = 0;
+    if (!last || time > last.time || x !== last.x) samples.push({ x, time });
+    const cutoff = time - VELOCITY_WINDOW_MS;
+    while (samples.length > 2 && samples[0].time < cutoff) samples.shift();
+    if (samples.length > 8) samples.splice(0, samples.length - 8);
+  }, []);
 
-  const finishDrag = (navigate: boolean) => {
-    const targetIndex = previewRef.current;
+  const releaseVelocity = useCallback(() => {
+    const samples = pointerSamplesRef.current;
+    if (samples.length < 2) return 0;
+    const last = samples[samples.length - 1];
+    let first = samples[0];
+    for (let index = samples.length - 2; index >= 0; index -= 1) {
+      if (last.time - samples[index].time >= 28) {
+        first = samples[index];
+        break;
+      }
+    }
+    const duration = last.time - first.time;
+    if (duration <= 0) return 0;
+    return clamp((last.x - first.x) / duration, -MAX_RELEASE_VELOCITY, MAX_RELEASE_VELOCITY);
+  }, []);
+
+  const localPointerX = useCallback((clientX: number) => {
+    if (!railRectRef.current) return lensXRef.current;
+    return clientX - railRectRef.current.left - grabOffsetRef.current;
+  }, []);
+
+  const syncPointerEvent = useCallback((event: PointerEvent<HTMLButtonElement>) => {
+    const native = event.nativeEvent;
+    const coalesced = native.getCoalescedEvents?.() ?? [native];
+    coalesced.forEach((sample) => {
+      recordPointerSample(localPointerX(sample.clientX), sample.timeStamp);
+    });
+    const rawX = localPointerX(event.clientX);
+    recordPointerSample(rawX, event.timeStamp);
+    dragTargetRef.current = rawX;
+    if (dragFrameRef.current !== null) {
+      cancelAnimationFrame(dragFrameRef.current);
+      dragFrameRef.current = null;
+    }
+    applyDragPosition(rawX);
+    return rawX;
+  }, [applyDragPosition, localPointerX, recordPointerSample]);
+
+  const finishDrag = useCallback((navigate: boolean, releaseX?: number) => {
+    const slots = slotsRef.current;
+    if (!slots.length) return;
+    const minX = slots[0].x;
+    const maxX = slots[slots.length - 1].x;
+    const presentationX = lensXRef.current;
+    const currentX = clamp(releaseX ?? presentationX, minX, maxX);
+    const baseIndex = nearestSlot(currentX + slots[0].width / 2);
+    const velocity = releaseVelocity();
+    const projectedX = clamp(currentX + velocity * MOMENTUM_HORIZON_MS, minX, maxX);
+    let targetIndex = nearestSlot(projectedX + slots[0].width / 2);
+
+    // A deliberate fling must advance at least one slot, even if it starts near
+    // a slot centre. Directional gating also prevents a fast release selecting
+    // the item behind the finger because of a stale animation frame.
+    if (Math.abs(velocity) >= FLING_THRESHOLD && targetIndex === baseIndex) {
+      targetIndex = clamp(baseIndex + Math.sign(velocity), 0, slots.length - 1);
+    }
+
     pointerIdRef.current = null;
+    pointerSamplesRef.current = [];
+    draggingRef.current = false;
     setIsDragging(false);
-    snapTo(targetIndex);
-    if (navigate) window.setTimeout(() => linkRefs.current[targetIndex]?.click(), 120);
-  };
+    setLensPosition(presentationX);
+    animateTo(targetIndex, velocity * 1000);
+    if (navigate) {
+      preserveReleaseMotionRef.current = true;
+      linkRefs.current[targetIndex]?.click();
+    }
+  }, [animateTo, nearestSlot, releaseVelocity, setLensPosition]);
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!event.isPrimary || event.pointerType === "touch") return;
+    if (!event.isPrimary) return;
     event.preventDefault();
+    cancelSnap();
+    draggingRef.current = true;
     measure();
     const railRect = railRef.current?.getBoundingClientRect();
-    if (!railRect) return;
+    if (!railRect) {
+      draggingRef.current = false;
+      return;
+    }
     railRectRef.current = railRect;
     pointerIdRef.current = event.pointerId;
     grabOffsetRef.current = event.clientX - railRect.left - lensXRef.current;
+    pointerSamplesRef.current = [{ x: lensXRef.current, time: event.timeStamp }];
+    dragTargetRef.current = lensXRef.current;
     setIsDragging(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -179,8 +336,16 @@ export function GlassNav({ items, activeHref, ariaLabel = "主导航" }: GlassNa
   const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
     if (pointerIdRef.current !== event.pointerId || !railRectRef.current) return;
     event.preventDefault();
-    const localX = event.clientX - railRectRef.current.left - grabOffsetRef.current;
-    scheduleDrag(localX);
+    const native = event.nativeEvent;
+    const coalesced = native.getCoalescedEvents?.() ?? [native];
+    coalesced.forEach((sample) => {
+      const rawX = localPointerX(sample.clientX);
+      recordPointerSample(rawX, sample.timeStamp);
+      scheduleDrag(rawX);
+    });
+    const rawX = localPointerX(event.clientX);
+    recordPointerSample(rawX, event.timeStamp);
+    scheduleDrag(rawX);
     const width = slotsRef.current[0]?.width ?? 1;
     const glare = clamp(((event.clientX - railRectRef.current.left - lensXRef.current) / width) * 100, 14, 86);
     railRef.current?.style.setProperty("--pointer-x", `${glare}%`);
@@ -188,34 +353,45 @@ export function GlassNav({ items, activeHref, ariaLabel = "主导航" }: GlassNa
 
   const handlePointerUp = (event: PointerEvent<HTMLButtonElement>) => {
     if (pointerIdRef.current !== event.pointerId) return;
+    const releaseX = syncPointerEvent(event);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    finishDrag(true);
+    finishDrag(true, releaseX);
   };
 
   const handlePointerCancel = (event: PointerEvent<HTMLButtonElement>) => {
     if (pointerIdRef.current !== event.pointerId) return;
+    syncPointerEvent(event);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    finishDrag(false);
+    pointerIdRef.current = null;
+    pointerSamplesRef.current = [];
+    draggingRef.current = false;
+    setIsDragging(false);
+    animateTo(activeIndexRef.current);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    let target = previewIndex;
-    if (event.key === "ArrowLeft") target = Math.max(0, previewIndex - 1);
-    else if (event.key === "ArrowRight") target = Math.min(items.length - 1, previewIndex + 1);
+    let target = previewRef.current;
+    if (event.key === "ArrowLeft") target = Math.max(0, target - 1);
+    else if (event.key === "ArrowRight") target = Math.min(items.length - 1, target + 1);
     else if (event.key === "Home") target = 0;
     else if (event.key === "End") target = items.length - 1;
-    else if (event.key === "Escape") target = initialIndex;
+    else if (event.key === "Escape") target = activeIndexRef.current;
     else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      linkRefs.current[previewIndex]?.click();
+      linkRefs.current[previewRef.current]?.click();
       return;
     } else return;
     event.preventDefault();
-    snapTo(target);
+    animateTo(target);
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLButtonElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    animateTo(activeIndexRef.current);
   };
 
   return (
@@ -235,7 +411,13 @@ export function GlassNav({ items, activeHref, ariaLabel = "主导航" }: GlassNa
               key={item.href}
               aria-current={item.href === activeHref ? "page" : undefined}
               data-preview={index === previewIndex || undefined}
-              onClick={() => snapTo(index)}
+              onClick={() => {
+                if (preserveReleaseMotionRef.current) {
+                  preserveReleaseMotionRef.current = false;
+                  return;
+                }
+                animateTo(index);
+              }}
             >
               {item.label}
             </Link>
@@ -256,6 +438,7 @@ export function GlassNav({ items, activeHref, ariaLabel = "主导航" }: GlassNa
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerCancel}
           onKeyDown={handleKeyDown}
+          onBlur={handleBlur}
         />
       </div>
 

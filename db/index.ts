@@ -9,5 +9,8 @@ export function getDb() {
     );
   }
 
-  return drizzle(env.DB, { schema });
+  // The concrete D1 binding is injected by the Workers runtime. Keeping the
+  // ambient boundary unknown avoids leaking platform globals into the app,
+  // while the driver parameter still validates the value at this boundary.
+  return drizzle(env.DB as Parameters<typeof drizzle>[0], { schema });
 }

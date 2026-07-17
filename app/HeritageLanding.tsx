@@ -10,8 +10,8 @@ import {
   MusicNotes,
   TreeStructure,
 } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "framer-motion";
-import { useRef, useState } from "react";
+import { motion, type MotionProps, useReducedMotion } from "framer-motion";
+import { type ComponentType, type HTMLAttributes, useRef, useState } from "react";
 import { AmbientPointer } from "./AmbientPointer";
 import { BackToTop } from "./BackToTop";
 import { BlurText } from "./BlurText";
@@ -22,6 +22,16 @@ import { SoundscapePlayer } from "./SoundscapePlayer";
 import { GlassButton, GlassChapterLabel, type GlassShape } from "./ui/glass";
 import { siteAssetPath } from "./site-path";
 import styles from "./home.module.css";
+
+type CompatibleMotionProps<Element extends HTMLElement> = Omit<HTMLAttributes<Element>, keyof MotionProps> & MotionProps;
+
+// Framer Motion 11 predates React 19's updated intrinsic element types. These
+// narrow adapters preserve the complete HTML and Motion prop surfaces without
+// weakening the rest of this component to `any`.
+const MotionDiv = motion.div as unknown as ComponentType<CompatibleMotionProps<HTMLDivElement>>;
+const MotionParagraph = motion.p as unknown as ComponentType<CompatibleMotionProps<HTMLParagraphElement>>;
+const MotionHeader = motion.header as unknown as ComponentType<CompatibleMotionProps<HTMLElement>>;
+const MotionArticle = motion.article as unknown as ComponentType<CompatibleMotionProps<HTMLElement>>;
 
 const NAV_LINKS = [
   { label: "首页", shortLabel: "首页", href: "#home" },
@@ -39,7 +49,7 @@ const THEMES = [
     mark: "织",
     title: "经纬壮锦",
     copy: "以棉纱为经、彩线为纬，让凤鸟、花草与几何秩序在一梭一线间显形。",
-    tags: ["经纬成纹", "凤纹意象", "生活器物", "当代转译"],
+    tags: ["经纬成纹", "当代转译"],
     icon: DiamondsFour,
     image: "/heritage/weave/zhuang-brocade-loom-binyang-hero.webp",
     alt: "壮锦织机上的经纬和彩线",
@@ -51,7 +61,7 @@ const THEMES = [
     mark: "歌",
     title: "侗族大歌",
     copy: "无指挥、无乐器伴奏的多声部歌唱，在鼓楼与村寨中保存历史、情感和共同记忆。",
-    tags: ["众低独高", "口传心授", "鼓楼歌班", "自然声景"],
+    tags: ["众低独高", "自然声景"],
     icon: MusicNotes,
     image: "/heritage/song/dong-grand-song-qiandongnan-circle.webp",
     alt: "侗族歌班围坐演唱多声部大歌",
@@ -63,7 +73,7 @@ const THEMES = [
     mark: "构",
     title: "侗族建筑",
     copy: "鼓楼与风雨桥以木构相衔，把通行、休憩、议事与歌唱编织成村寨的公共生活。",
-    tags: ["木构榫卯", "风雨桥廊", "鼓楼聚落", "公共空间"],
+    tags: ["木构榫卯", "公共空间"],
     icon: TreeStructure,
     image: "/heritage/build/chengyang-bridge-river.webp",
     alt: "程阳风雨桥横跨河流并连接侗寨",
@@ -114,7 +124,7 @@ export function HeritageLanding() {
             <i /><i /><i /><i />
           </div>
 
-          <motion.div
+          <MotionDiv
             className={styles.heroOrnament}
             {...entrance(0.48, reduceMotion)}
             aria-hidden="true"
@@ -131,13 +141,13 @@ export function HeritageLanding() {
                 <span /><span /><span />
               </div>
             </div>
-          </motion.div>
+          </MotionDiv>
 
           <div className={styles.heroContent}>
-            <motion.div className={styles.badge} {...entrance(0.32, reduceMotion)}>
+            <MotionDiv className={styles.badge} {...entrance(0.32, reduceMotion)}>
               <GlassChapterLabel shape="pin">新章</GlassChapterLabel>
               <p>沿锦纹、歌声与桥廊，走进正在发生的广西非遗</p>
-            </motion.div>
+            </MotionDiv>
 
             <BlurText
               id="hero-title"
@@ -146,18 +156,18 @@ export function HeritageLanding() {
               className={styles.heroTitle}
             />
 
-            <motion.p className={styles.heroLead} {...entrance(0.68, reduceMotion)}>
+            <MotionParagraph className={styles.heroLead} {...entrance(0.68, reduceMotion)}>
               锦纹里藏着山河，风雨桥收住歌声。让传统不只被陈列，而是在指尖、呼吸、桥廊与山水之间重新流动。
-            </motion.p>
+            </MotionParagraph>
 
-            <motion.div className={styles.heroActions} {...entrance(0.94, reduceMotion)}>
+            <MotionDiv className={styles.heroActions} {...entrance(0.94, reduceMotion)}>
               <GlassButton className={styles.primaryCta} href="#capabilities" variant="primary">
                 开始探访 <ArrowUpRight weight="bold" />
               </GlassButton>
               <SoundscapePlayer onPlayingChange={setSoundscapeActive} />
-            </motion.div>
+            </MotionDiv>
 
-            <motion.div className={styles.stats} {...entrance(1.14, reduceMotion)}>
+            <MotionDiv className={styles.stats} {...entrance(1.14, reduceMotion)}>
               <article className={styles.statCard}>
                 <Compass aria-hidden="true" />
                 <div>
@@ -172,10 +182,10 @@ export function HeritageLanding() {
                   <p>专题入口持续生长</p>
                 </div>
               </article>
-            </motion.div>
+            </MotionDiv>
           </div>
 
-          <motion.div className={styles.references} {...entrance(1.26, reduceMotion)}>
+          <MotionDiv className={styles.references} {...entrance(1.26, reduceMotion)}>
             <span>公开资料线索</span>
             <div aria-label="资料来源机构">
               <a href="https://www.ihchina.cn/" target="_blank" rel="noreferrer">中国非遗数字博物馆</a><i aria-hidden="true" />
@@ -183,7 +193,7 @@ export function HeritageLanding() {
               <a href="https://www.mct.gov.cn/" target="_blank" rel="noreferrer">文化和旅游部</a><i aria-hidden="true" />
               <a href="https://www.neac.gov.cn/" target="_blank" rel="noreferrer">国家民委</a>
             </div>
-          </motion.div>
+          </MotionDiv>
         </section>
 
         <section id="capabilities" className={styles.capabilities} aria-labelledby="capabilities-title">
@@ -205,7 +215,7 @@ export function HeritageLanding() {
           />
 
           <div className={styles.capabilityContent}>
-            <motion.header
+            <MotionHeader
               className={styles.capabilityHeader}
               initial={reduceMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -229,13 +239,13 @@ export function HeritageLanding() {
                   </a>
                 </cite>
               </div>
-            </motion.header>
+            </MotionHeader>
 
-            <div className={styles.themeGrid}>
+            <div id="theme-chapters" className={styles.themeGrid}>
               {THEMES.map((theme, index) => {
                 const Icon = theme.icon;
                 return (
-                  <motion.article
+                  <MotionArticle
                     className={`${styles.themeCard} ${styles[theme.kind]}`}
                     key={theme.href}
                     initial={reduceMotion ? false : { opacity: 0, y: 24 }}
@@ -243,12 +253,20 @@ export function HeritageLanding() {
                     viewport={{ once: true, amount: 0.24 }}
                     transition={{ duration: reduceMotion ? 0.2 : 0.62, delay: reduceMotion ? 0 : index * 0.08 }}
                   >
+                    <img
+                      className={styles.cardImage}
+                      src={siteAssetPath(theme.image)}
+                      alt={theme.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className={styles.cardShade} aria-hidden="true" />
                     <div className={styles.cardTop}>
                       <span className={styles.cardIcon} aria-hidden="true">
                         <Icon weight="duotone" />
                       </span>
                       <ul className={styles.cardTags} aria-label={`${theme.title}线索`}>
-                        {theme.tags.map((tag) => <li key={tag}>{tag}</li>)}
+                        {theme.tags.slice(0, 2).map((tag) => <li key={tag}>{tag}</li>)}
                       </ul>
                     </div>
 
@@ -261,7 +279,7 @@ export function HeritageLanding() {
                         深入这一章 <ArrowUpRight weight="bold" />
                       </GlassButton>
                     </div>
-                  </motion.article>
+                  </MotionArticle>
                 );
               })}
             </div>

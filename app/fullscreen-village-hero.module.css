@@ -157,19 +157,47 @@
 }
 
 @media (max-width: 760px) {
+  .root {
+    position: relative;
+    inset: auto;
+    display: grid;
+    min-height: 0;
+    grid-template-rows: clamp(360px, 58svh, 580px) auto;
+    overflow: visible;
+    contain: layout style;
+  }
+
+  .scene {
+    position: relative;
+    inset: auto;
+    min-height: clamp(360px, 58svh, 580px);
+    grid-row: 1;
+  }
+
   .camera {
     transform-origin: 55% 50%;
   }
 
+  .readabilityMask {
+    inset: 0 0 auto;
+    height: clamp(360px, 58svh, 580px);
+    background: linear-gradient(0deg, rgb(3 33 39 / 28%), transparent 42%);
+  }
+
   .panel {
-    top: auto;
-    right: 12px;
-    bottom: 12px;
-    left: 12px;
-    width: auto;
-    max-height: 48svh;
-    gap: 22px;
-    padding: 22px;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-height: none;
+    grid-row: 2;
+    gap: 24px;
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 0;
+    padding: clamp(22px, 6vw, 34px);
+    box-shadow: none;
     transform: translate3d(0, var(--panel-y, 18px), 0);
   }
 }

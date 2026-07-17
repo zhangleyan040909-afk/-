@@ -2,7 +2,15 @@
 
 import { CaretLeft, CaretRight, Pause, Play } from "@phosphor-icons/react";
 import { useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
 import { AnimatedImageHero, type AnimatedHeroProfile } from "./AnimatedImageHero";
 import { FullscreenVillageHero } from "./FullscreenVillageHero";
 import type { MediaAsset, Topic } from "./site-data";
@@ -10,6 +18,23 @@ import { GlassChapterLabel, GlassIconButton, type GlassShape } from "./ui/glass"
 import styles from "./topic.module.css";
 
 const AUTOPLAY_MS = 5200;
+const DRAG_INTENT_PX = 9;
+const MOMENTUM_SECONDS = 0.18;
+const RUBBER_BAND_FACTOR = 0.28;
+const SPRING_STIFFNESS = 310;
+const SPRING_DAMPING = 2 * Math.sqrt(SPRING_STIFFNESS);
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+type DragGesture = {
+  pointerId: number;
+  startX: number;
+  startPosition: number;
+  lastX: number;
+  lastTime: number;
+  velocity: number;
+  intentional: boolean;
+};
 
 const PROFILE_SHAPES: Record<AnimatedHeroProfile, GlassShape> = {
   weave: "shuttle",
@@ -35,9 +60,18 @@ export function TopicStoryCarousel({
   slides: TopicStorySlide[];
 }) {
   const carouselRef = useRef<HTMLDivElement>(null);
-  const pointerStartRef = useRef<number | null>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const viewportWidthRef = useRef(0);
+  const positionRef = useRef(0);
+  const motionFrameRef = useRef<number | null>(null);
+  const fadeFrameRef = useRef<number | null>(null);
+  const dragRef = useRef<DragGesture | null>(null);
+  const activeIndexRef = useRef(0);
+  const reduceMotionRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [interactionPaused, setInteractionPaused] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [autoplayPaused, setAutoplayPaused] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const [inView, setInView] = useState(true);
@@ -52,15 +86,151 @@ export function TopicStoryCarousel({
   const hasVillagePanorama = uniqueSlides.some(
     (slide) => slide.media.src === "/heritage/song/dong-grand-song-liping-panorama-hero.webp",
   );
-  const isPaused = Boolean(reduceMotion) || autoplayPaused || interactionPaused || !pageVisible || !inView || slideCount < 2;
+  const isPaused = Boolean(reduceMotion) || autoplayPaused || interactionPaused || dragging || !pageVisible || !inView || slideCount < 2;
+
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+  }, [activeIndex]);
+
+  useEffect(() => {
+    reduceMotionRef.current = Boolean(reduceMotion);
+  }, [reduceMotion]);
+
+  const setTrackPosition = useCallback((position: number) => {
+    positionRef.current = position;
+    if (trackRef.current) trackRef.current.style.transform = `translate3d(${position.toFixed(3)}px, 0, 0)`;
+  }, []);
+
+  const cancelMotion = useCallback(() => {
+    if (motionFrameRef.current !== null) cancelAnimationFrame(motionFrameRef.current);
+    motionFrameRef.current = null;
+  }, []);
+
+  const cancelFade = useCallback(() => {
+    if (fadeFrameRef.current !== null) cancelAnimationFrame(fadeFrameRef.current);
+    fadeFrameRef.current = null;
+    if (trackRef.current) trackRef.current.style.opacity = "1";
+  }, []);
+
+  const settleAt = useCallback((index: number, initialVelocity = 0) => {
+    const width = viewportWidthRef.current;
+    const nextIndex = clamp(index, 0, Math.max(0, slideCount - 1));
+    activeIndexRef.current = nextIndex;
+    setActiveIndex(nextIndex);
+    cancelMotion();
+    cancelFade();
+
+    if (!width) return;
+    const target = -nextIndex * width;
+    if (reduceMotionRef.current) {
+      setTrackPosition(target);
+      return;
+    }
+
+    let velocity = initialVelocity;
+    let lastTime = performance.now();
+    const tick = (now: number) => {
+      const delta = Math.min((now - lastTime) / 1000, 0.032);
+      lastTime = now;
+      const displacement = positionRef.current - target;
+      const acceleration = -SPRING_STIFFNESS * displacement - SPRING_DAMPING * velocity;
+      velocity += acceleration * delta;
+      const nextPosition = positionRef.current + velocity * delta;
+      setTrackPosition(nextPosition);
+
+      if (Math.abs(nextPosition - target) <= 0.35 && Math.abs(velocity) <= 4) {
+        setTrackPosition(target);
+        motionFrameRef.current = null;
+        return;
+      }
+      motionFrameRef.current = requestAnimationFrame(tick);
+    };
+    motionFrameRef.current = requestAnimationFrame(tick);
+  }, [cancelFade, cancelMotion, setTrackPosition, slideCount]);
+
+  const crossfadeTo = useCallback((index: number) => {
+    const width = viewportWidthRef.current;
+    const track = trackRef.current;
+    const nextIndex = clamp(index, 0, Math.max(0, slideCount - 1));
+    if (!track || !width || reduceMotionRef.current) {
+      settleAt(nextIndex);
+      return;
+    }
+
+    cancelMotion();
+    cancelFade();
+    const startedAt = performance.now();
+    const fadeOutMs = 130;
+    const fadeInMs = 190;
+
+    const fadeIn = (now: number) => {
+      const progress = clamp((now - (startedAt + fadeOutMs)) / fadeInMs, 0, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      track.style.opacity = eased.toFixed(4);
+      if (progress < 1) fadeFrameRef.current = requestAnimationFrame(fadeIn);
+      else {
+        track.style.opacity = "1";
+        fadeFrameRef.current = null;
+      }
+    };
+
+    const fadeOut = (now: number) => {
+      const progress = clamp((now - startedAt) / fadeOutMs, 0, 1);
+      track.style.opacity = (1 - progress).toFixed(4);
+      if (progress < 1) {
+        fadeFrameRef.current = requestAnimationFrame(fadeOut);
+        return;
+      }
+      activeIndexRef.current = nextIndex;
+      setActiveIndex(nextIndex);
+      setTrackPosition(-nextIndex * width);
+      track.style.opacity = "0";
+      fadeFrameRef.current = requestAnimationFrame(fadeIn);
+    };
+
+    fadeFrameRef.current = requestAnimationFrame(fadeOut);
+  }, [cancelFade, cancelMotion, setTrackPosition, settleAt, slideCount]);
 
   const showSlide = useCallback(
     (index: number) => {
       if (!slideCount) return;
-      setActiveIndex((index + slideCount) % slideCount);
+      const normalizedIndex = (index + slideCount) % slideCount;
+      const wraps = index < 0 || index >= slideCount;
+      if (wraps && slideCount > 1) crossfadeTo(normalizedIndex);
+      else settleAt(normalizedIndex);
     },
-    [slideCount],
+    [crossfadeTo, settleAt, slideCount],
   );
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+
+    const measure = () => {
+      const width = viewport.clientWidth;
+      if (!width || Math.abs(width - viewportWidthRef.current) < 0.5) return;
+      cancelFade();
+      viewportWidthRef.current = width;
+      if (!dragRef.current) {
+        cancelMotion();
+        setTrackPosition(-activeIndexRef.current * width);
+      }
+    };
+
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(viewport);
+    window.addEventListener("resize", measure, { passive: true });
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [cancelFade, cancelMotion, setTrackPosition, slideCount]);
+
+  useEffect(() => () => {
+    cancelMotion();
+    cancelFade();
+  }, [cancelFade, cancelMotion]);
 
   useEffect(() => {
     const handleVisibility = () => setPageVisible(!document.hidden);
@@ -83,11 +253,9 @@ export function TopicStoryCarousel({
 
   useEffect(() => {
     if (isPaused) return;
-    const intervalId = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % slideCount);
-    }, AUTOPLAY_MS);
+    const intervalId = window.setInterval(() => showSlide(activeIndexRef.current + 1), AUTOPLAY_MS);
     return () => window.clearInterval(intervalId);
-  }, [isPaused, slideCount, activeIndex]);
+  }, [activeIndex, isPaused, showSlide]);
 
   if (!slideCount) return null;
 
@@ -95,23 +263,78 @@ export function TopicStoryCarousel({
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (reduceMotion || slideCount < 2 || event.button !== 0) return;
-    pointerStartRef.current = event.clientX;
+    cancelMotion();
+    cancelFade();
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startPosition: positionRef.current,
+      lastX: event.clientX,
+      lastTime: performance.now(),
+      velocity: 0,
+      intentional: false,
+    };
+    setDragging(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const gesture = dragRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+
+    const now = performance.now();
+    const elapsed = Math.max(1, now - gesture.lastTime);
+    const instantaneousVelocity = ((event.clientX - gesture.lastX) / elapsed) * 1000;
+    gesture.velocity = gesture.velocity * 0.68 + instantaneousVelocity * 0.32;
+    gesture.lastX = event.clientX;
+    gesture.lastTime = now;
+
+    const distance = event.clientX - gesture.startX;
+    if (!gesture.intentional && Math.abs(distance) < DRAG_INTENT_PX) return;
+    gesture.intentional = true;
+    event.preventDefault();
+
+    const width = viewportWidthRef.current;
+    const minimum = -(slideCount - 1) * width;
+    let nextPosition = gesture.startPosition + distance;
+    if (nextPosition > 0) nextPosition *= RUBBER_BAND_FACTOR;
+    else if (nextPosition < minimum) nextPosition = minimum + (nextPosition - minimum) * RUBBER_BAND_FACTOR;
+    setTrackPosition(nextPosition);
+  };
+
   const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    const start = pointerStartRef.current;
-    pointerStartRef.current = null;
-    if (start === null) return;
-    const distance = event.clientX - start;
-    if (Math.abs(distance) < 48) return;
-    showSlide(activeIndex + (distance < 0 ? 1 : -1));
+    const gesture = dragRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    setDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+
+    if (!gesture.intentional || !viewportWidthRef.current) {
+      settleAt(activeIndexRef.current);
+      return;
+    }
+
+    const releaseIdle = Math.max(0, performance.now() - gesture.lastTime - 16);
+    const releaseVelocity = clamp(gesture.velocity * Math.exp(-releaseIdle / 70), -2400, 2400);
+    const projected = positionRef.current + releaseVelocity * MOMENTUM_SECONDS;
+    const projectedIndex = clamp(
+      Math.round(-projected / viewportWidthRef.current),
+      0,
+      slideCount - 1,
+    );
+    settleAt(projectedIndex, releaseVelocity);
+  };
+
+  const handlePointerCancel = () => {
+    dragRef.current = null;
+    setDragging(false);
+    settleAt(activeIndexRef.current);
   };
 
   return (
     <div
       ref={carouselRef}
-      className={`${styles.storyCarousel} ${hasVillagePanorama ? styles.storyCarouselPanorama : ""} ${isPaused ? styles.storyCarouselPaused : ""}`}
+      className={`${styles.storyCarousel} ${hasVillagePanorama ? styles.storyCarouselPanorama : ""} ${isPaused ? styles.storyCarouselPaused : ""} ${dragging ? styles.storyCarouselDragging : ""} ${reduceMotion ? styles.storyCarouselReduced : ""}`}
       data-profile={profile}
       role="region"
       aria-roledescription="轮播"
@@ -124,16 +347,17 @@ export function TopicStoryCarousel({
       }}
     >
       <div
+        ref={viewportRef}
         className={styles.storyViewport}
         onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerCancel={() => {
-          pointerStartRef.current = null;
-        }}
+        onPointerCancel={handlePointerCancel}
       >
         <div
+          ref={trackRef}
           className={styles.storyTrack}
-          style={{ transform: `translate3d(-${activeIndex * 100}%, 0, 0)` }}
+          style={{ "--story-index": activeIndex } as CSSProperties}
         >
           {uniqueSlides.map((slide, index) => {
             const isVillagePanorama = slide.media.src === "/heritage/song/dong-grand-song-liping-panorama-hero.webp";
@@ -156,6 +380,10 @@ export function TopicStoryCarousel({
               <article
                 className={`${styles.storySlide} ${isVillagePanorama ? styles.storySlideWide : ""}`}
                 key={slide.media.src}
+                data-active={index === activeIndex ? "true" : "false"}
+                role="group"
+                aria-roledescription="幻灯片"
+                aria-label={`第 ${index + 1} 条，共 ${slideCount} 条：${slide.chapter.title}`}
                 aria-hidden={index !== activeIndex}
                 inert={index !== activeIndex}
               >

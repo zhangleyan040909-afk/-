@@ -12,7 +12,6 @@
 .rail {
   --lens-x: 7px;
   --lens-width: 100px;
-  --lens-ease: 280ms;
   position: relative;
   width: 100%;
   height: calc(68px - 12px * var(--nav-collapse));
@@ -103,7 +102,6 @@
   left: 0;
   width: var(--lens-width);
   transform: translate3d(var(--lens-x), 0, 0);
-  transition: transform var(--lens-ease) cubic-bezier(.22, .8, .24, 1);
 }
 
 .lens {
@@ -148,7 +146,6 @@
 
 .rail[data-dragging] .lens {
   transform: translate3d(var(--lens-x), 0, 0) scaleX(1.012);
-  transition: none;
 }
 
 .dragHandle {
@@ -162,6 +159,8 @@
 }
 
 .dragHandle:active { cursor: grabbing; }
+
+.rail[data-dragging] .dragHandle { cursor: grabbing; }
 
 .dragHandle:focus-visible {
   opacity: 1;
@@ -177,7 +176,7 @@
   .nav {
     top: auto;
     bottom: max(10px, env(safe-area-inset-bottom));
-    width: min(560px, calc(100vw - 20px));
+    width: min(560px, calc(100% - 20px));
   }
 
   .rail { display: none; }
@@ -228,7 +227,6 @@
 @media (prefers-reduced-motion: reduce) {
   .nav,
   .rail,
-  .lens,
   .items a,
   .items a::after { transition-duration: 180ms; }
 

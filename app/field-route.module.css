@@ -481,15 +481,16 @@
     grid-row: 1;
     width: 100%;
     min-height: 0;
-    max-height: 0;
+    height: 0;
+    max-height: none;
     padding: 0 18px;
-    overflow: hidden;
+    overflow: clip;
     border-width: 0;
     opacity: 0;
     transform: translateX(-6px) scaleX(.98);
     transform-origin: left center;
     transition:
-      max-height 380ms cubic-bezier(.22, .72, .23, 1),
+      height 380ms cubic-bezier(.22, .72, .23, 1),
       padding 380ms cubic-bezier(.22, .72, .23, 1),
       border-width 100ms ease,
       opacity 220ms ease,
@@ -499,8 +500,10 @@
   .routeDetail[data-active="true"],
   .routeStop:first-child .routeDetail[data-active="true"],
   .routeStop:last-child .routeDetail[data-active="true"] {
-    max-height: 280px;
+    height: auto;
+    max-height: none;
     padding: 16px 18px 17px;
+    overflow: clip;
     border-width: 1px;
     opacity: 1;
     transform: translateX(0) scaleX(1);
@@ -520,6 +523,16 @@
   .detailConnector::before { top: -3px; left: 3px; }
   .routeLink { margin-top: 22px; }
   .full .routeViewport { min-height: 0; }
+}
+
+@supports (interpolate-size: allow-keywords) {
+  @media (max-width: 900px) {
+    .routeDetail,
+    .routeStop:first-child .routeDetail,
+    .routeStop:last-child .routeDetail {
+      interpolate-size: allow-keywords;
+    }
+  }
 }
 
 @media (max-width: 560px) {

@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { siteAssetPath } from "./site-path";
 import "./globals.css";
 
-const siteOrigin = process.env.NEXT_PUBLIC_SITE_ORIGIN;
+const siteOrigin = process.env.NEXT_PUBLIC_SITE_ORIGIN ?? "https://zhangleyan040909-afk.github.io/-/";
 const backgroundAssets = {
   "--asset-topic-atlas": `url("${siteAssetPath("/topic-atlas-v3.png")}")`,
   "--asset-heritage-divider": `url("${siteAssetPath("/heritage-divider-v2.png")}")`,
@@ -12,7 +12,7 @@ const backgroundAssets = {
 } as CSSProperties;
 
 export const metadata: Metadata = {
-  ...(siteOrigin ? { metadataBase: new URL(siteOrigin) } : {}),
+  metadataBase: new URL(siteOrigin),
   title: "听见锦纹里的风雨桥｜广西非遗文化声景",
   description:
     "沿壮锦图案、侗族大歌、风雨桥与广西山水，走进一幅可听、可看、可探索的广西非遗声景。",

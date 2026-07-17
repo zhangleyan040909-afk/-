@@ -11,6 +11,7 @@
   --page-gutter: clamp(20px, 5vw, 76px);
   min-width: 320px;
   min-height: 100svh;
+  padding-bottom: var(--mobile-nav-inset);
   overflow-x: clip;
   color: var(--topic-ink);
   background: var(--topic-ink-deep);
@@ -349,8 +350,26 @@
   background: var(--topic-paper);
 }
 
-.story:focus {
+.story:focus:not(:focus-visible) {
   outline: none;
+}
+
+.page main,
+.hero,
+.story,
+.fieldRoute,
+.mediaAtlas,
+.fieldwork,
+.modules,
+.related,
+.sources {
+  scroll-margin-top: calc(96px + env(safe-area-inset-top));
+}
+
+.page main:focus-visible,
+.story:focus-visible {
+  outline: 3px solid var(--topic-gold);
+  outline-offset: -6px;
 }
 
 .sectionHeading {
@@ -497,6 +516,7 @@
 .storySources a:hover { color: var(--topic-cinnabar); }
 
 .storyCarousel {
+  position: relative;
   width: min(1380px, 100%);
   margin: 0 auto;
   overflow: hidden;
@@ -519,6 +539,7 @@
   overflow: hidden;
   cursor: grab;
   touch-action: pan-y;
+  -webkit-user-drag: none;
 }
 
 .storyViewport:active {
@@ -527,8 +548,46 @@
 
 .storyTrack {
   display: flex;
-  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(calc(var(--story-index, 0) * -100%), 0, 0);
   will-change: transform;
+}
+
+.storyCarouselDragging .storyViewport {
+  cursor: grabbing;
+}
+
+.storyCarouselDragging .storySlide {
+  user-select: none;
+}
+
+.storyCarouselReduced .storyViewport {
+  cursor: default;
+}
+
+.storyCarouselReduced .storyTrack {
+  display: grid;
+  transform: none !important;
+  will-change: auto;
+}
+
+.storyCarouselReduced .storySlide {
+  z-index: 0;
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease-out,
+    visibility 0s linear 160ms;
+}
+
+.storyCarouselReduced .storySlide[data-active="true"] {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
 }
 
 .storySlide {
@@ -1100,7 +1159,7 @@
 
 .moduleListItinerary .moduleStatus {
   right: clamp(22px, 2vw, 30px);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .moduleCopy > p:last-child {
@@ -1448,10 +1507,65 @@
   }
 }
 
+@media (max-width: 760px) {
+  .storyCarousel.storyCarouselPanorama {
+    width: 100%;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .storySlide,
+  .storySlide:not(.storySlideWide),
+  .storySlideWide {
+    display: grid;
+    min-height: 0;
+    grid-template-rows: auto auto;
+    align-content: start;
+    overflow: visible;
+  }
+
+  .storyMediaPanel {
+    position: relative;
+    inset: auto;
+    min-height: clamp(360px, 58svh, 580px);
+  }
+
+  .storyImageWrap {
+    height: clamp(360px, 58svh, 580px);
+    min-height: 0;
+  }
+
+  .storyCopyPanel,
+  .storySlideWide .storyCopyPanel {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+    gap: 24px;
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 0;
+    padding: clamp(22px, 6vw, 34px);
+    box-shadow: none;
+  }
+
+  .storyChapterCopy h3 {
+    font-size: clamp(2.125rem, 9vw, 3rem);
+  }
+
+  .storyChapterCopy > p:last-child {
+    font-size: max(0.9375rem, 15px);
+    line-height: 1.78;
+  }
+}
+
 @media (max-width: 600px) {
   .page {
     --page-gutter: 18px;
-    padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
 
   .nav {
@@ -1546,33 +1660,42 @@
   .storyCopyPanel,
   .storySlideWide .storyCopyPanel {
     display: flex;
-    top: auto;
-    right: 12px;
-    bottom: 12px;
-    left: 12px;
-    width: auto;
+    position: relative;
+    inset: auto;
+    width: 100%;
     min-width: 0;
     min-height: 0;
-    max-height: 48svh;
+    max-height: none;
     flex-direction: column;
     align-items: stretch;
     gap: 22px;
+    overflow: visible;
     padding: 22px;
   }
 
   .storyChapterCopy h3 {
-    font-size: 34px;
+    font-size: clamp(2.125rem, 10vw, 2.75rem);
   }
 
   .storyChapterCopy > p:last-child {
-    font-size: 13px;
-    line-height: 1.72;
+    font-size: max(0.9375rem, 15px);
+    line-height: 1.78;
   }
 
   .storyControls {
-    grid-template-columns: auto minmax(0, 1fr);
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-    padding: 10px 12px;
+    padding: 12px;
+  }
+
+  .storyButtons {
+    order: 2;
+    justify-content: center;
+  }
+
+  .storyDots {
+    order: 1;
   }
 
   .storyNow {
@@ -1688,7 +1811,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .storyTrack { transition: opacity 180ms ease; }
+  .storyTrack { transition: none; }
   .storyDots .storyDotActive i,
   .moduleStatus > span { animation: none !important; }
 

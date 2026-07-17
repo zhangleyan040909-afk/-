@@ -269,10 +269,10 @@ export function FullscreenVillageHero({
       }
 
       const camera = cameraKeyframe((elapsed % CAMERA_MS) / CAMERA_MS);
-      const cameraScale = camera.scale + scroll * 0.015;
+      const cameraScale = 1 + (camera.scale - 1) * motionScale + scroll * (mobile ? 0.004 : 0.015);
       node.style.setProperty("--camera-x", `${(camera.x * motionScale).toFixed(4)}%`);
       node.style.setProperty("--camera-y", `${(camera.y * motionScale).toFixed(4)}%`);
-      node.style.setProperty("--camera-scale", Math.min(cameraScale, 1.078).toFixed(5));
+      node.style.setProperty("--camera-scale", Math.min(cameraScale, mobile ? 1.018 : 1.078).toFixed(5));
 
       if (mobile) {
         node.style.setProperty("--far-x", "0px");
