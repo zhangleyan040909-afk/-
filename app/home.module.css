@@ -218,6 +218,7 @@
 
 .heroActions {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
@@ -252,6 +253,8 @@
 
 .soundscapeDock {
   position: relative;
+  z-index: 1;
+  isolation: isolate;
   display: inline-flex;
   flex: 0 1 auto;
   flex-direction: column;
@@ -291,6 +294,17 @@
   text-align: left;
   transform-origin: 32px 0;
   animation: soundscape-materialize 300ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+/* The open player is a transient control layer. It must paint above the
+   following hero statistics and the later reference rail without changing
+   either element's normal reading order. */
+.soundscapeOpen .heroContent {
+  z-index: 7;
+}
+
+.soundscapeOpen .heroActions {
+  z-index: 2;
 }
 
 .soundscapePanel:global(.glass-surface)[data-glass-tone="ink"] {
@@ -1009,6 +1023,8 @@
 
   .primaryCta,
   .soundscapeDock { flex: 1 1 160px; }
+
+  .soundscapeOpen .soundscapeDock { flex-basis: 100%; }
 
   .soundButton { width: 100%; }
 

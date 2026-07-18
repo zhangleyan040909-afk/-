@@ -9,7 +9,10 @@ const CLIP_SECONDS = 12;
 const PREVIEW_URL = "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/66/93/db/6693db9a-845f-6555-0d3b-f0f4657583e7/mzaf_1259440865553332177.plus.aac.p.m4a";
 const SOURCE_URL = "https://music.apple.com/cn/album/%E8%9D%89%E4%B9%8B%E6%AD%8C/1227593711?i=1227593853";
 
-type SoundscapePlayerProps = { onPlayingChange: (playing: boolean) => void };
+type SoundscapePlayerProps = {
+  onPlayingChange: (playing: boolean) => void;
+  onOpenChange?: (open: boolean) => void;
+};
 type MediaState = "idle" | "loading" | "ready" | "waiting" | "error";
 
 function formatTime(seconds: number) {
@@ -21,7 +24,7 @@ function meterStyle(value: number, name: "--sound-progress" | "--sound-volume") 
   return { [name]: `${Math.max(0, Math.min(100, value))}%` } as CSSProperties;
 }
 
-export function SoundscapePlayer({ onPlayingChange }: SoundscapePlayerProps) {
+export function SoundscapePlayer({ onPlayingChange, onOpenChange }: SoundscapePlayerProps) {
   const dockRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const previousVolumeRef = useRef(0.72);
@@ -41,6 +44,10 @@ export function SoundscapePlayer({ onPlayingChange }: SoundscapePlayerProps) {
       dockRef.current?.querySelector<HTMLButtonElement>("[aria-controls='soundscape-details']")?.focus();
     }
   }, []);
+
+  useEffect(() => {
+    onOpenChange?.(isRevealed);
+  }, [isRevealed, onOpenChange]);
 
   useEffect(() => {
     const audio = audioRef.current;

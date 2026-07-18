@@ -55,7 +55,7 @@ test("uses the rAF media, soundscape, shared Eastern glass system, and drag navi
   assert.match(page, /<HeritageLanding \/>/);
   assert.match(landing, /^"use client";/);
   assert.match(landing, /framer-motion/);
-  assert.match(landing, /<SoundscapePlayer onPlayingChange=\{setSoundscapeActive\}/);
+  assert.match(landing, /<SoundscapePlayer[\s\S]*onPlayingChange=\{setSoundscapeActive\}[\s\S]*onOpenChange=\{setSoundscapeOpen\}/);
   assert.match(landing, /<AmbientPointer scopeRef=\{rootRef\}/);
   assert.match(landing, /<GlassNav items=\{NAV_LINKS\}/);
   assert.match(landing, /<FieldRoute variant="compact"/);
@@ -84,6 +84,7 @@ test("uses the rAF media, soundscape, shared Eastern glass system, and drag navi
   assert.match(soundscape, /<audio/);
   assert.match(soundscape, /aria-pressed=\{isPlaying\}/);
   assert.match(soundscape, /aria-busy=\{isBusy\}/);
+  assert.match(soundscape, /onOpenChange\?\.\(isRevealed\)/);
   assert.match(soundscape, /type="range"/);
   assert.match(soundscape, /handleSeek\(Number\(event\.target\.value\)\)/);
   assert.match(soundscape, /handleVolume\(Number\(event\.target\.value\)\)/);
@@ -113,6 +114,9 @@ test("uses the rAF media, soundscape, shared Eastern glass system, and drag navi
   assert.match(ambientPointer, /--ornament-drift-x/);
   assert.match(homeCss, /\.themeGrid[\s\S]{0,180}grid-template-columns:\s*repeat\(3/);
   assert.match(homeCss, /\.heroOrnamentDrift[\s\S]{0,220}--ornament-drift-x/);
+  assert.match(homeCss, /\.soundscapeOpen \.heroContent[\s\S]{0,80}z-index:\s*7/);
+  assert.match(homeCss, /\.soundscapeOpen \.heroActions[\s\S]{0,80}z-index:\s*2/);
+  assert.match(homeCss, /@media \(max-width:\s*780px\)[\s\S]*\.soundscapeOpen \.soundscapeDock\s*\{\s*flex-basis:\s*100%/);
   assert.match(glassCss, /scale\(0\.985\)/);
   assert.match(glassCss, /prefers-reduced-transparency:\s*reduce/);
   assert.match(glassCss, /forced-colors:\s*active/);

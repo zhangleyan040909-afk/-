@@ -89,6 +89,7 @@ const entrance = (delay: number, reduced: boolean | null) => ({
 export function HeritageLanding() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [soundscapeActive, setSoundscapeActive] = useState(false);
+  const [soundscapeOpen, setSoundscapeOpen] = useState(false);
   const reduceMotion = useReducedMotion();
 
   return (
@@ -101,7 +102,11 @@ export function HeritageLanding() {
       <GlassNav items={NAV_LINKS} activeHref="#home" />
 
       <main id="main-content" tabIndex={-1}>
-        <section id="home" className={styles.hero} aria-labelledby="hero-title">
+        <section
+          id="home"
+          className={`${styles.hero} ${soundscapeOpen ? styles.soundscapeOpen : ""}`}
+          aria-labelledby="hero-title"
+        >
           <div className={styles.heroVideoLayer} aria-hidden="true">
             <FadingVideo
               src="/videos/longji-terraces-pexels-6981414.mp4"
@@ -164,7 +169,10 @@ export function HeritageLanding() {
               <GlassButton className={styles.primaryCta} href="#capabilities" variant="primary">
                 开始探访 <ArrowUpRight weight="bold" />
               </GlassButton>
-              <SoundscapePlayer onPlayingChange={setSoundscapeActive} />
+              <SoundscapePlayer
+                onPlayingChange={setSoundscapeActive}
+                onOpenChange={setSoundscapeOpen}
+              />
             </MotionDiv>
 
             <MotionDiv className={styles.stats} {...entrance(1.14, reduceMotion)}>
