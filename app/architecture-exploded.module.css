@@ -6,7 +6,7 @@
   padding: clamp(80px, 9vw, 132px) var(--page-gutter);
   color: #fff;
   background: #08272e;
-  font-family: var(--sans, "Microsoft YaHei", system-ui, sans-serif);
+  font-family: var(--font-ui);
   scroll-margin-top: calc(96px + env(safe-area-inset-top));
 }
 
@@ -30,7 +30,7 @@
 
 .header h2 {
   margin: 0;
-  font-family: var(--serif, "Songti SC", serif);
+  font-family: var(--font-display);
   font-size: clamp(46px, 5.6vw, 78px);
   font-weight: 500;
   line-height: 1.02;
@@ -222,7 +222,7 @@
 .detail h3 {
   margin: 12px 0 0;
   color: var(--architecture-ink);
-  font-family: var(--serif, "Songti SC", serif);
+  font-family: var(--font-display);
   font-size: clamp(28px, 3vw, 38px);
   font-synthesis: none;
   font-weight: 400;
@@ -260,7 +260,7 @@
   padding: 10px 16px;
   color: rgb(255 255 255 / 78%);
   background: #0b3037;
-  font-family: var(--sans, system-ui, sans-serif);
+  font-family: var(--font-ui);
   font-size: max(.875rem, 14px);
   font-weight: 600;
   cursor: pointer;
@@ -269,7 +269,7 @@
 
 .tabs button > span {
   color: var(--architecture-gold);
-  font-family: var(--serif, serif);
+  font-family: var(--font-display);
   font-size: 20px;
 }
 

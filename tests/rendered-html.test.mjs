@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { access, readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
 const templateRoot = new URL("../", import.meta.url);
+
+function cssToken(css, name) {
+  return css
+    .match(new RegExp(`--${name}\\s*:\\s*([^;]+);`))?.[1]
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 async function render(pathname = "/") {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -259,6 +266,37 @@ test("uses a unique-image autoplay story carousel and a dedicated full-screen vi
   assert.doesNotMatch(topicCss, /max-height:\s*280px/);
   assert.doesNotMatch(topicCss, /transition:\s*transform\s+650ms/);
   assert.match(topicCss, /prefers-reduced-motion:\s*reduce/);
+});
+
+test("keeps the Claude-inspired font system centralized", async () => {
+  const appRoot = new URL("../app/", import.meta.url);
+  const [globals, fieldRoute, cssPaths] = await Promise.all([
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/field-route.module.css", import.meta.url), "utf8"),
+    readdir(appRoot, { recursive: true }),
+  ]);
+
+  const expectedStack =
+    `"Anthropic Sans", "Inter", -apple-system, BlinkMacSystemFont, ` +
+    `"PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif`;
+
+  assert.equal(cssToken(globals, "font-claude"), expectedStack);
+
+  for (const token of ["serif", "song", "sans", "font-display", "font-ui"]) {
+    assert.equal(cssToken(globals, token), "var(--font-claude)", `--${token}`);
+  }
+
+  assert.match(globals, /body\s*\{[^{}]*font-family:\s*var\(--font-ui\)\s*;/);
+
+  const allCss = await Promise.all(
+    cssPaths
+      .filter((path) => path.endsWith(".css"))
+      .map((path) => readFile(new URL(path.replaceAll("\\", "/"), appRoot), "utf8")),
+  );
+
+  assert.doesNotMatch(allCss.join("\n"), /ZCOOL(?:\+|\s+)XiaoWei/i);
+  assert.match(fieldRoute, /\.routeHeader h2\s*\{[^{}]*font-family:\s*var\(--font-display\)\s*;/);
+  assert.match(fieldRoute, /\.routeDetail h3\s*\{[^{}]*font-family:\s*var\(--font-display\)\s*;/);
 });
 
 test("renders an accessible horizontal-to-vertical field route with attached glass nodes", async () => {

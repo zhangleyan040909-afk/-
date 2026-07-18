@@ -357,7 +357,7 @@
 .soundscapeCopy p {
   margin: 0;
   color: rgb(255 250 240 / 78%);
-  font-size: 15px;
+  font-size: var(--type-body);
   line-height: 1.65;
 }
 
@@ -709,11 +709,11 @@
 .capabilityHeader h2 {
   margin: 0;
   color: var(--paper-bright);
-  font-family: var(--serif);
-  font-size: clamp(62px, 8vw, 118px);
+  font-family: var(--font-display);
+  font-size: clamp(58px, 7vw, 96px);
   font-weight: 400;
-  line-height: .87;
-  letter-spacing: -.035em;
+  line-height: .94;
+  letter-spacing: var(--tracking-display);
 }
 
 .capabilityQuote {
@@ -725,7 +725,7 @@
 .capabilityQuote blockquote {
   margin: 0;
   color: var(--paper-bright);
-  font-family: var(--serif);
+  font-family: var(--font-display);
   font-size: clamp(22px, 2.1vw, 32px);
   line-height: 1.45;
   text-wrap: balance;
@@ -733,7 +733,7 @@
 
 .capabilityQuote > p {
   margin: 13px 0 0;
-  font-size: clamp(15px, 1.3vw, 17px);
+  font-size: var(--type-body);
   line-height: 1.72;
 }
 
@@ -930,7 +930,7 @@
   right: -2px;
   bottom: -22px;
   color: rgb(255 250 240 / 9%);
-  font-family: var(--serif);
+  font-family: var(--font-display);
   font-size: 118px;
   line-height: 1;
   pointer-events: none;
@@ -939,7 +939,7 @@
 .cardBottom h3 {
   position: relative;
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--font-display);
   font-size: clamp(36px, 3.4vw, 52px);
   font-weight: 400;
   line-height: 1.05;
@@ -952,7 +952,7 @@
   max-width: 34ch;
   margin: 15px 0 0;
   color: rgb(255 250 240 / 74%);
-  font-size: 15px;
+  font-size: var(--type-body);
   line-height: 1.72;
   text-wrap: pretty;
 }
@@ -1010,9 +1010,9 @@
 
   .badge { flex-direction: column; gap: 8px; margin-bottom: 16px; }
   .badge p { max-width: 30ch; font-size: max(.8125rem, 13px); line-height: 1.55; }
-  .heroTitle { max-width: 8.2em; justify-content: center; font-size: clamp(48px, 15.5vw, 74px); letter-spacing: -.04em; }
+  .heroTitle { max-width: 8.2em; justify-content: center; font-size: clamp(48px, 15.5vw, 74px); letter-spacing: var(--tracking-display); }
   .heroTitle > span { flex-basis: auto; }
-  .heroLead { max-width: 31ch; margin-top: 16px; font-size: 15px; line-height: 1.72; }
+  .heroLead { max-width: 31ch; margin-top: 16px; font-size: var(--type-body); line-height: 1.72; }
 
   .heroActions {
     width: min(100%, 440px);
