@@ -959,17 +959,6 @@
 
 .cardBottom > a { margin-top: 24px; }
 
-.fieldRoute {
-  --ink: #fffaf0;
-  --ink-dark: #fffaf0;
-  --paper-bright: #fffaf0;
-  --gold: #d3a85f;
-  --cinnabar: #e0a090;
-  margin-top: clamp(120px, 14vw, 210px);
-  padding-top: 36px;
-  border-top: 1px solid rgb(225 183 111 / 23%);
-}
-
 @media (max-width: 1180px) {
   .hero { padding-inline: clamp(28px, 5vw, 62px); }
   .heroContent { width: min(590px, 51vw); }
@@ -1062,7 +1051,6 @@
   .themeGrid { grid-template-columns: 1fr; gap: 18px; }
   .themeCard { min-height: 430px; }
   .cardBottom h3 { font-size: clamp(38px, 11vw, 54px); }
-  .fieldRoute { margin-top: 96px; }
 }
 
 @media (max-width: 520px) {
@@ -1124,6 +1112,5 @@
   .heroOrnament { opacity: .15; }
   .soundButton { color: ButtonText; border: 1px solid ButtonText; background: ButtonFace; box-shadow: none; }
   .themeCard,
-  .statCard,
-  .fieldRoute { border-color: CanvasText; }
+  .statCard { border-color: CanvasText; }
 }

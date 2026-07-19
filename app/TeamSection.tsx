@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
   CalendarDots,
   MapTrifold,
@@ -12,7 +10,6 @@ import {
 import { AnimatePresence, motion, type MotionProps, useReducedMotion } from "framer-motion";
 import {
   type ComponentType,
-  type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent,
   type PointerEvent,
@@ -20,59 +17,46 @@ import {
   useRef,
   useState,
 } from "react";
-import { GlassButton, GlassChapterLabel, GlassIconButton } from "./ui/glass";
+import { GlassButton, GlassChapterLabel } from "./ui/glass";
 import { TEAM_ARTICLE_URL, TEAM_DAYS, TEAM_MEMBERS } from "./team-data";
 import styles from "./team-section.module.css";
 
 type CompatibleMotionProps<Element extends HTMLElement> =
   Omit<HTMLAttributes<Element>, keyof MotionProps> & MotionProps;
 
-const MotionArticle = motion.article as unknown as ComponentType<CompatibleMotionProps<HTMLElement>>;
+type CardPointerTarget = {
+  element: HTMLElement;
+  x: number;
+  y: number;
+  shiftX: number;
+  shiftY: number;
+};
+
 const MotionDiv = motion.div as unknown as ComponentType<CompatibleMotionProps<HTMLDivElement>>;
 
 const wrapIndex = (index: number, length: number) => (index + length) % length;
 
 export function TeamSection() {
-  const [activeMemberIndex, setActiveMemberIndex] = useState(0);
   const [activeDayIndex, setActiveDayIndex] = useState(0);
-  const memberRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const dayRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const sectionRef = useRef<HTMLElement>(null);
   const pointerFrameRef = useRef<number | null>(null);
   const pointerTargetRef = useRef({ x: 50, y: 50 });
+  const cardPointerFrameRef = useRef<number | null>(null);
+  const cardPointerTargetsRef = useRef(new Map<HTMLElement, Omit<CardPointerTarget, "element">>());
   const reducedMotion = useReducedMotion();
 
-  const activeMember = TEAM_MEMBERS[activeMemberIndex];
   const activeDay = TEAM_DAYS[activeDayIndex];
 
   useEffect(() => () => {
     if (pointerFrameRef.current !== null) cancelAnimationFrame(pointerFrameRef.current);
+    if (cardPointerFrameRef.current !== null) cancelAnimationFrame(cardPointerFrameRef.current);
   }, []);
-
-  const selectMember = (index: number, focus = false) => {
-    const next = wrapIndex(index, TEAM_MEMBERS.length);
-    setActiveMemberIndex(next);
-    if (focus) requestAnimationFrame(() => memberRefs.current[next]?.focus());
-  };
 
   const selectDay = (index: number, focus = false) => {
     const next = wrapIndex(index, TEAM_DAYS.length);
     setActiveDayIndex(next);
     if (focus) requestAnimationFrame(() => dayRefs.current[next]?.focus());
-  };
-
-  const handleMemberKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const keyMap: Record<string, number> = {
-      ArrowDown: index + 1,
-      ArrowRight: index + 1,
-      ArrowUp: index - 1,
-      ArrowLeft: index - 1,
-      Home: 0,
-      End: TEAM_MEMBERS.length - 1,
-    };
-    if (keyMap[event.key] === undefined) return;
-    event.preventDefault();
-    selectMember(keyMap[event.key], true);
   };
 
   const handleDayKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -108,9 +92,46 @@ export function TeamSection() {
     );
   };
 
-  const sectionStyle = {
-    "--active-member-index": activeMemberIndex,
-  } as CSSProperties;
+  const updateCardPointer = (target: CardPointerTarget) => {
+    if (reducedMotion) return;
+    const { element, ...position } = target;
+    cardPointerTargetsRef.current.set(element, position);
+    if (cardPointerFrameRef.current !== null) return;
+    cardPointerFrameRef.current = requestAnimationFrame(() => {
+      cardPointerTargetsRef.current.forEach((current, currentElement) => {
+        currentElement.style.setProperty("--card-pointer-x", `${current.x}%`);
+        currentElement.style.setProperty("--card-pointer-y", `${current.y}%`);
+        currentElement.style.setProperty("--card-shift-x", `${current.shiftX}px`);
+        currentElement.style.setProperty("--card-shift-y", `${current.shiftY}px`);
+      });
+      cardPointerTargetsRef.current.clear();
+      cardPointerFrameRef.current = null;
+    });
+  };
+
+  const handleCardPointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse" || reducedMotion) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - bounds.left) / bounds.width) * 100;
+    const y = ((event.clientY - bounds.top) / bounds.height) * 100;
+    updateCardPointer({
+      element: event.currentTarget,
+      x,
+      y,
+      shiftX: ((x - 50) / 50) * -3,
+      shiftY: ((y - 50) / 50) * -2,
+    });
+  };
+
+  const handleCardPointerLeave = (event: PointerEvent<HTMLElement>) => {
+    updateCardPointer({
+      element: event.currentTarget,
+      x: 50,
+      y: 24,
+      shiftX: 0,
+      shiftY: 0,
+    });
+  };
 
   const detailMotion = reducedMotion
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.14 } }
@@ -126,7 +147,6 @@ export function TeamSection() {
       id="team"
       ref={sectionRef}
       className={styles.section}
-      style={sectionStyle}
       aria-labelledby="team-title"
       onPointerMove={handlePointerMove}
       onPointerLeave={() => updatePointer(50, 50)}
@@ -153,132 +173,90 @@ export function TeamSection() {
         </div>
       </header>
 
-      <div className={styles.workbench}>
-        <div className={styles.memberColumn}>
-          <div className={styles.columnHeading}>
-            <span>成员织谱</span>
-            <small>点击姓名，翻开人物小档案</small>
+      <section className={styles.memberSection} aria-labelledby="team-members-title">
+        <div className={styles.memberHeading}>
+          <div>
+            <span>成员小档案</span>
+            <h3 id="team-members-title">八位共同织造者</h3>
           </div>
-          <div className={styles.memberRail} role="tablist" aria-label="实践团成员">
-            <span className={styles.activeThread} aria-hidden="true" />
-            {TEAM_MEMBERS.map((member, index) => (
-              <button
-                key={member.id}
-                ref={(node) => { memberRefs.current[index] = node; }}
-                id={`team-member-tab-${member.id}`}
-                className={styles.memberTab}
-                type="button"
-                role="tab"
-                aria-selected={activeMemberIndex === index}
-                aria-controls="team-member-detail"
-                tabIndex={activeMemberIndex === index ? 0 : -1}
-                data-team-member={member.id}
-                onClick={() => selectMember(index)}
-                onKeyDown={(event) => handleMemberKeyDown(event, index)}
-              >
-                <span className={styles.memberOrdinal}>{String(index + 1).padStart(2, "0")}</span>
-                <span className={styles.memberName}>{member.name}</span>
-                <span className={styles.memberRole}>{member.role}</span>
-              </button>
-            ))}
-          </div>
+          <p>每个人都带着不同的专业与兴趣进入田野；移动指针，让名字、引语与经纬细节自然显现。</p>
         </div>
 
-        <div className={styles.detailStage} aria-live="polite">
-          <AnimatePresence mode="wait" initial={false}>
-            <MotionArticle
-              key={activeMember.id}
-              id="team-member-detail"
-              className={styles.memberDetail}
-              role="tabpanel"
-              aria-labelledby={`team-member-tab-${activeMember.id}`}
-              {...detailMotion}
+        <div className={styles.memberGrid} aria-label="实践团成员">
+          {TEAM_MEMBERS.map((member, index) => (
+            <article
+              key={member.id}
+              className={styles.memberCard}
+              data-team-member={member.id}
+              data-tone={(index + Math.floor(index / 4)) % 2 === 0 ? "ink" : "paper"}
+              onPointerMove={handleCardPointerMove}
+              onPointerLeave={handleCardPointerLeave}
             >
-              <span className={styles.memberMark} aria-hidden="true">{activeMember.mark}</span>
-              <div className={styles.detailTopline}>
-                <span>{String(activeMemberIndex + 1).padStart(2, "0")} / {String(TEAM_MEMBERS.length).padStart(2, "0")}</span>
-                <span>{activeMember.role}</span>
+              <span className={styles.cardMark} aria-hidden="true">{member.mark}</span>
+              <div className={styles.cardTopline}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <span>{member.role} · {member.major}</span>
               </div>
-              <div className={styles.detailIdentity}>
-                <h3>{activeMember.name}</h3>
-                <p>{activeMember.major}</p>
+              <div className={styles.cardIdentity}>
+                <h4>{member.name}</h4>
+                <p>{member.descriptor}</p>
               </div>
-              <p className={styles.descriptor}>{activeMember.descriptor}</p>
               <blockquote>
                 <Quotes aria-hidden="true" weight="fill" />
-                <p>{activeMember.quote}</p>
+                <p>{member.quote}</p>
               </blockquote>
-              <ul className={styles.interests} aria-label={`${activeMember.name}的兴趣`}>
-                {activeMember.interests.map((interest) => <li key={interest}>{interest}</li>)}
+              <ul className={styles.cardInterests} aria-label={`${member.name}的兴趣`}>
+                {member.interests.map((interest) => <li key={interest}>{interest}</li>)}
               </ul>
-              <div className={styles.memberControls}>
-                <GlassIconButton
-                  className={styles.memberControl}
-                  label="上一位成员"
-                  shape="joinery"
-                  onClick={() => selectMember(activeMemberIndex - 1)}
-                >
-                  <ArrowLeft weight="bold" />
-                </GlassIconButton>
-                <span aria-hidden="true">沿经纬继续认识</span>
-                <GlassIconButton
-                  className={styles.memberControl}
-                  label="下一位成员"
-                  shape="joinery"
-                  onClick={() => selectMember(activeMemberIndex + 1)}
-                >
-                  <ArrowRight weight="bold" />
-                </GlassIconButton>
-              </div>
-            </MotionArticle>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <aside className={styles.fieldNotes} aria-labelledby="team-route-title">
+        <div className={styles.fieldHeading}>
+          <span>08.01—08.05</span>
+          <h3 id="team-route-title">五日田野手记</h3>
+          <p>点亮一天，查看这条文化线索如何向前生长。</p>
+        </div>
+        <div className={styles.dayTabs} role="tablist" aria-label="五日实践路线">
+          {TEAM_DAYS.map((day, index) => (
+            <button
+              key={day.day}
+              ref={(node) => { dayRefs.current[index] = node; }}
+              id={`team-day-tab-${day.day}`}
+              type="button"
+              role="tab"
+              aria-selected={activeDayIndex === index}
+              aria-controls="team-day-detail"
+              tabIndex={activeDayIndex === index ? 0 : -1}
+              data-team-day={day.day}
+              onClick={() => selectDay(index)}
+              onKeyDown={(event) => handleDayKeyDown(event, index)}
+            >
+              <span>{day.date}</span>
+              <b>{String(day.day).padStart(2, "0")}</b>
+            </button>
+          ))}
+        </div>
+        <div className={styles.dayDetailLive} aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+            <MotionDiv
+              key={activeDay.day}
+              id="team-day-detail"
+              className={styles.dayDetail}
+              role="tabpanel"
+              aria-labelledby={`team-day-tab-${activeDay.day}`}
+              {...detailMotion}
+            >
+              <span>DAY {String(activeDay.day).padStart(2, "0")}</span>
+              <h4>{activeDay.theme}</h4>
+              <strong>{activeDay.place}</strong>
+              <p>{activeDay.summary}</p>
+            </MotionDiv>
           </AnimatePresence>
         </div>
-
-        <aside className={styles.fieldNotes} aria-labelledby="team-route-title">
-          <div className={styles.fieldHeading}>
-            <span>08.01—08.05</span>
-            <h3 id="team-route-title">五日田野手记</h3>
-            <p>点亮一天，查看这条文化线索如何向前生长。</p>
-          </div>
-          <div className={styles.dayTabs} role="tablist" aria-label="五日实践路线">
-            {TEAM_DAYS.map((day, index) => (
-              <button
-                key={day.day}
-                ref={(node) => { dayRefs.current[index] = node; }}
-                id={`team-day-tab-${day.day}`}
-                type="button"
-                role="tab"
-                aria-selected={activeDayIndex === index}
-                aria-controls="team-day-detail"
-                tabIndex={activeDayIndex === index ? 0 : -1}
-                data-team-day={day.day}
-                onClick={() => selectDay(index)}
-                onKeyDown={(event) => handleDayKeyDown(event, index)}
-              >
-                <span>{day.date}</span>
-                <b>{String(day.day).padStart(2, "0")}</b>
-              </button>
-            ))}
-          </div>
-          <div className={styles.dayDetailLive} aria-live="polite">
-            <AnimatePresence mode="wait" initial={false}>
-              <MotionDiv
-                key={activeDay.day}
-                id="team-day-detail"
-                className={styles.dayDetail}
-                role="tabpanel"
-                aria-labelledby={`team-day-tab-${activeDay.day}`}
-                {...detailMotion}
-              >
-                <span>DAY {String(activeDay.day).padStart(2, "0")}</span>
-                <h4>{activeDay.theme}</h4>
-                <strong>{activeDay.place}</strong>
-                <p>{activeDay.summary}</p>
-              </MotionDiv>
-            </AnimatePresence>
-          </div>
-        </aside>
-      </div>
+      </aside>
 
       <footer className={styles.footer}>
         <div>

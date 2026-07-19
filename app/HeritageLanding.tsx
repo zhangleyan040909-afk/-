@@ -16,7 +16,6 @@ import { AmbientPointer } from "./AmbientPointer";
 import { BackToTop } from "./BackToTop";
 import { BlurText } from "./BlurText";
 import { FadingVideo } from "./FadingVideo";
-import { FieldRoute } from "./FieldRoute";
 import { GlassNav, type GlassNavItem } from "./GlassNav";
 import { SoundscapePlayer } from "./SoundscapePlayer";
 import { TeamSection } from "./TeamSection";
@@ -292,8 +291,6 @@ export function HeritageLanding() {
                 );
               })}
             </div>
-
-            <FieldRoute variant="compact" className={styles.fieldRoute} />
           </div>
         </section>
         <TeamSection />

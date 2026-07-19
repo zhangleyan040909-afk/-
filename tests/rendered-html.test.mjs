@@ -37,7 +37,7 @@ test("server-renders the cinematic heritage landing page", async () => {
   assert.match(html, /与山河共生/);
   assert.match(html, /形成山、水、林、田、寨完整的生态景观/);
   assert.match(html, /UNESCO · 非物质文化遗产/);
-  assert.match(html, /进入完整田野路线/);
+  assert.doesNotMatch(html, /进入完整田野路线/);
   assert.doesNotMatch(html, /内容保持清晰稳定|交互像从/);
   assert.equal((html.match(/<video\b/g) ?? []).length, 2);
   assert.doesNotMatch(html, /<video[^>]*\sloop(?:=|\s|>)/i);
@@ -65,7 +65,8 @@ test("uses the rAF media, soundscape, shared Eastern glass system, and drag navi
   assert.match(landing, /<SoundscapePlayer[\s\S]*onPlayingChange=\{setSoundscapeActive\}[\s\S]*onOpenChange=\{setSoundscapeOpen\}/);
   assert.match(landing, /<AmbientPointer scopeRef=\{rootRef\}/);
   assert.match(landing, /<GlassNav items=\{NAV_LINKS\}/);
-  assert.match(landing, /<FieldRoute variant="compact"/);
+  assert.doesNotMatch(landing, /<FieldRoute variant="compact"/);
+  assert.doesNotMatch(landing, /import \{ FieldRoute \}/);
   assert.match(landing, /styles\.heroOrnament/);
   assert.match(landing, /styles\.heroOrnamentDrift/);
   assert.match(landing, /heritage-divider-v2\.png/);
@@ -295,6 +296,7 @@ test("renders the interactive eight-member team atlas and five-day field notes",
   }
   assert.match(teamData, /mp\.weixin\.qq\.com\/s\/AgNOaoPQAL_mp66Yl8DNZw/);
 
+  assert.match(teamSection, /aria-label="五日实践路线"/);
   assert.match(teamSection, /role="tablist"/);
   assert.match(teamSection, /role="tab"/);
   assert.match(teamSection, /role="tabpanel"/);
@@ -306,10 +308,19 @@ test("renders the interactive eight-member team atlas and five-day field notes",
   assert.match(teamSection, /End/);
   assert.match(teamSection, /\.focus\(\)/);
   assert.match(teamSection, /requestAnimationFrame/);
+  assert.match(teamSection, /className=\{styles\.memberGrid\}/);
+  assert.match(teamSection, /className=\{styles\.memberCard\}/);
+  assert.match(teamSection, /onPointerMove=\{handleCardPointerMove\}/);
+  assert.doesNotMatch(teamSection, /activeMemberIndex|memberRail|team-member-detail|GlassIconButton/);
   assert.doesNotMatch(teamSection, /<img\b|next\/image/i);
 
-  assert.match(teamCss, /\.memberTab[\s\S]{0,160}min-height:\s*54px/);
-  assert.match(teamCss, /\.dayTabs button[\s\S]{0,180}min-width:\s*44px[\s\S]{0,60}min-height:\s*54px/);
+  assert.match(teamCss, /\.memberGrid[\s\S]{0,140}grid-template-columns:\s*repeat\(4/);
+  assert.match(teamCss, /\.memberCard[\s\S]{0,360}min-height:\s*262px/);
+  assert.match(teamCss, /--card-pointer-x/);
+  assert.match(teamCss, /\.dayTabs button[\s\S]{0,220}min-height:\s*72px/);
+  assert.match(teamCss, /@media \(max-width:\s*1180px\)[\s\S]*?\.memberGrid\s*\{\s*grid-template-columns:\s*repeat\(2/);
+  assert.match(teamCss, /@media \(max-width:\s*620px\)[\s\S]*?\.memberGrid\s*\{\s*grid-template-columns:\s*1fr/);
+  assert.doesNotMatch(teamCss, /\.memberTab|\.memberRail|\.detailStage|\.memberDetail/);
   assert.match(teamCss, /:focus-visible/);
   assert.match(teamCss, /@media \(max-width:\s*780px\)/);
   assert.match(teamCss, /prefers-reduced-motion:\s*reduce/);
