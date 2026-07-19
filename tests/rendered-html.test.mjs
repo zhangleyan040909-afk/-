@@ -268,6 +268,55 @@ test("uses a unique-image autoplay story carousel and a dedicated full-screen vi
   assert.match(topicCss, /prefers-reduced-motion:\s*reduce/);
 });
 
+test("renders the interactive eight-member team atlas and five-day field notes", async () => {
+  const [response, landing, teamSection, teamData, teamCss] = await Promise.all([
+    render(),
+    readFile(new URL("../app/HeritageLanding.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/TeamSection.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/team-data.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/team-section.module.css", import.meta.url), "utf8"),
+  ]);
+
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(landing, /<TeamSection \/>/);
+  assert.ok(landing.indexOf("<TeamSection />") > landing.indexOf('id="capabilities"'));
+  assert.match(html, /id="team"/);
+  assert.match(html, /八个人，/);
+  assert.match(html, /从“被观看的非遗”，走向“青年共创的非遗”/);
+  assert.match(html, /五日田野手记/);
+  assert.equal((html.match(/data-team-member=/g) ?? []).length, 8);
+  assert.equal((html.match(/data-team-day=/g) ?? []).length, 5);
+
+  assert.equal((teamData.match(/^    role: "(?:团长|成员)"/gm) ?? []).length, 8);
+  assert.equal((teamData.match(/day: [1-5],/g) ?? []).length, 5);
+  for (const name of ["张乐岩", "王骏宁", "袁子涵", "吴思逸", "左皓文", "徐漂", "黄婧", "柯依宁"]) {
+    assert.match(teamData, new RegExp(name));
+  }
+  assert.match(teamData, /mp\.weixin\.qq\.com\/s\/AgNOaoPQAL_mp66Yl8DNZw/);
+
+  assert.match(teamSection, /role="tablist"/);
+  assert.match(teamSection, /role="tab"/);
+  assert.match(teamSection, /role="tabpanel"/);
+  assert.match(teamSection, /aria-selected=/);
+  assert.match(teamSection, /tabIndex=/);
+  assert.match(teamSection, /ArrowRight/);
+  assert.match(teamSection, /ArrowLeft/);
+  assert.match(teamSection, /Home/);
+  assert.match(teamSection, /End/);
+  assert.match(teamSection, /\.focus\(\)/);
+  assert.match(teamSection, /requestAnimationFrame/);
+  assert.doesNotMatch(teamSection, /<img\b|next\/image/i);
+
+  assert.match(teamCss, /\.memberTab[\s\S]{0,160}min-height:\s*54px/);
+  assert.match(teamCss, /\.dayTabs button[\s\S]{0,180}min-width:\s*44px[\s\S]{0,60}min-height:\s*54px/);
+  assert.match(teamCss, /:focus-visible/);
+  assert.match(teamCss, /@media \(max-width:\s*780px\)/);
+  assert.match(teamCss, /prefers-reduced-motion:\s*reduce/);
+  assert.match(teamCss, /prefers-reduced-transparency:\s*reduce/);
+  assert.match(teamCss, /forced-colors:\s*active/);
+});
+
 test("keeps the Claude-inspired font system centralized", async () => {
   const appRoot = new URL("../app/", import.meta.url);
   const [globals, fieldRoute, cssPaths] = await Promise.all([

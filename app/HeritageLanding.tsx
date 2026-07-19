@@ -19,6 +19,7 @@ import { FadingVideo } from "./FadingVideo";
 import { FieldRoute } from "./FieldRoute";
 import { GlassNav, type GlassNavItem } from "./GlassNav";
 import { SoundscapePlayer } from "./SoundscapePlayer";
+import { TeamSection } from "./TeamSection";
 import { GlassButton, GlassChapterLabel, type GlassShape } from "./ui/glass";
 import { siteAssetPath } from "./site-path";
 import styles from "./home.module.css";
@@ -295,6 +296,7 @@ export function HeritageLanding() {
             <FieldRoute variant="compact" className={styles.fieldRoute} />
           </div>
         </section>
+        <TeamSection />
       </main>
       <BackToTop />
     </div>
