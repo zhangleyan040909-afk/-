@@ -61,14 +61,14 @@ export const TEAM_MEMBERS = [
     mark: "文",
   },
   {
-    id: "xu-piao",
-    name: "徐漂",
+    id: "xu-li",
+    name: "徐溧",
     role: "成员",
     major: "通信工程",
     descriptor: "ENTJ",
     interests: ["吉他", "古筝", "素描", "睡觉"],
     quote: "身如芥子，心藏须弥。",
-    mark: "漂",
+    mark: "溧",
   },
   {
     id: "huang-jing",

@@ -283,7 +283,9 @@ test("renders the interactive eight-member team atlas and five-day field notes",
   assert.match(landing, /<TeamSection \/>/);
   assert.ok(landing.indexOf("<TeamSection />") > landing.indexOf('id="capabilities"'));
   assert.match(html, /id="team"/);
-  assert.match(html, /八个人，/);
+  assert.match(html, /八位同行者，/);
+  assert.match(html, /循着锦纹与歌声/);
+  assert.match(html, /走进山河深处/);
   assert.match(html, /从“被观看的非遗”，走向“青年共创的非遗”/);
   assert.match(html, /五日田野手记/);
   assert.equal((html.match(/data-team-member=/g) ?? []).length, 8);
@@ -291,7 +293,7 @@ test("renders the interactive eight-member team atlas and five-day field notes",
 
   assert.equal((teamData.match(/^    role: "(?:团长|成员)"/gm) ?? []).length, 8);
   assert.equal((teamData.match(/day: [1-5],/g) ?? []).length, 5);
-  for (const name of ["张乐岩", "王骏宁", "袁子涵", "吴思逸", "左皓文", "徐漂", "黄婧", "柯依宁"]) {
+  for (const name of ["张乐岩", "王骏宁", "袁子涵", "吴思逸", "左皓文", "徐溧", "黄婧", "柯依宁"]) {
     assert.match(teamData, new RegExp(name));
   }
   assert.match(teamData, /mp\.weixin\.qq\.com\/s\/AgNOaoPQAL_mp66Yl8DNZw/);

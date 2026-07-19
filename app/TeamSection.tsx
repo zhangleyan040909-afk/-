@@ -158,7 +158,7 @@ export function TeamSection() {
           <GlassChapterLabel className={styles.chapterLabel} shape="joinery">
             共同织造者
           </GlassChapterLabel>
-          <h2 id="team-title">八个人，<br />把田野做成可被听见的作品</h2>
+          <h2 id="team-title">八位同行者，<br />循着锦纹与歌声，<br />走进山河深处</h2>
         </div>
         <div className={styles.headerCopy}>
           <p>
